@@ -41,6 +41,7 @@
   font-weight: 500;
   line-height: 1.5;
   color: var(--ink-3);
+  transition: color 0.2s;
 }
 
 .plate {
@@ -54,6 +55,27 @@
   background: var(--bg-strong);
   color: var(--ink);
   box-shadow: 0 0 0 6px var(--bg);
+  transition:
+    transform 0.25s var(--ease),
+    background-color 0.2s,
+    color 0.2s,
+    box-shadow 0.25s var(--ease);
+}
+
+/* 悬停微交互：图标轻微放大、变蓝，外圈展开一圈浅蓝光晕，序号同步变蓝 */
+@media (hover: hover) {
+  .step:hover .plate {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+    transform: scale(1.08);
+    box-shadow:
+      0 0 0 6px var(--bg),
+      0 0 0 12px var(--primary-soft);
+  }
+
+  .step:hover .no {
+    color: var(--primary-text);
+  }
 }
 
 .stepName {
