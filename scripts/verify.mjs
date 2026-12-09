@@ -235,36 +235,55 @@ try {
   // ── 2) 功能断言（桌面，浅色）──
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true })
   const page = await context.newPage()
+  // 打字可能在页面加载完成前就结束，所以从文档一开始就在页面里采样
+  await page.addInitScript(() => {
+    const snapshot = () => {
+      const title = document.querySelector('#hero-title')
+      const box = document.querySelector('[data-typewriter]')
+      const line2 = title.querySelector(':scope > span:last-child')
+      return {
+        boxWidth: box.getBoundingClientRect().width,
+        titleHeight: title.getBoundingClientRect().height,
+        line2Offset: line2.getBoundingClientRect().top - title.getBoundingClientRect().top,
+      }
+    }
+    const state = { samples: [], first: null, snapshot }
+    window.__typing = state
+    const timer = setInterval(() => {
+      const live = document.querySelector('[data-typewriter-live]')
+      if (!live) return
+      // 版面基准取第一个字母出现的那一刻（字体已就绪），到打完都不应再变
+      if (!state.first && live.textContent.length > 0) state.first = snapshot()
+      state.samples.push({ t: performance.now(), n: live.textContent.length })
+      if (document.querySelector('[data-typewriter]')?.getAttribute('data-phase') === 'done') clearInterval(timer)
+    }, 20)
+  })
   await page.goto(baseUrl, { waitUntil: 'load' })
   await page.evaluate(() => document.fonts.ready)
 
   // ── 首屏打字机 ──
-  const typing = await page.evaluate(async () => {
+  await page.waitForFunction(
+    () => document.querySelector('[data-typewriter]')?.getAttribute('data-phase') === 'done',
+    null,
+    { timeout: 5000 },
+  )
+  const typing = await page.evaluate(() => {
     const live = document.querySelector('[data-typewriter-live]')
-    const title = document.querySelector('#hero-title')
-    const box = document.querySelector('[data-typewriter]')
-    const line2 = title.querySelector(':scope > span:last-child')
-    const snapshot = () => ({
-      boxWidth: box.getBoundingClientRect().width,
-      titleHeight: title.getBoundingClientRect().height,
-      line2Offset: line2.getBoundingClientRect().top - title.getBoundingClientRect().top,
-    })
-    const samples = []
-    const before = snapshot()
-    const started = performance.now()
-    while (performance.now() - started < 3200) {
-      samples.push(live.textContent.length)
-      await new Promise((done) => setTimeout(done, 40))
-    }
+    const state = window.__typing
     return {
-      samples,
-      before,
-      after: snapshot(),
+      samples: state.samples.map((sample) => sample.n),
+      times: state.samples.map((sample) => Math.round(sample.t)),
+      before: state.first,
+      after: state.snapshot(),
       text: live.textContent,
       caret: document.querySelectorAll('[data-caret]').length,
     }
   })
-  const moved = ['boxWidth', 'titleHeight', 'line2Offset'].some((key) => Math.abs(typing.before[key] - typing.after[key]) > 1)
+  const moved = !typing.before || ['boxWidth', 'titleHeight', 'line2Offset'].some((key) => Math.abs(typing.before[key] - typing.after[key]) > 1)
+  const charTimes = [1, 2, 3, 4, 5].map((n) => typing.times[typing.samples.indexOf(n)])
+  if (charTimes.every((t) => t !== undefined)) {
+    console.log('[verify] 打字机（自页面导航起算）：' + 'Token'.split('').map((c, i) => c + ' ' + charTimes[i] + 'ms').join(' · '))
+  }
   if (typing.samples.some((n, i) => i > 0 && n < typing.samples[i - 1])) report('打字机字符数出现回退')
   if (!typing.samples.some((n) => n > 0 && n < 5)) report('没有观察到打字过程（字符数应从 0 逐步增加到 5）')
   if (typing.text !== 'Token') report('打字机结束后应为 Token，实际「' + typing.text + '」')

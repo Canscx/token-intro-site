@@ -20,7 +20,7 @@ const FADE = 300
  * 只负责「已经打出几个字」和光标状态；宽度由调用方的占位层撑住，打字过程中不会改变布局。
  * 系统开启「减少动态效果」时直接给出完整文字，不排任何定时器。
  */
-export function useTypewriter(full: string, { start = 520, interval = 100, hold = 900 }: Options = {}) {
+export function useTypewriter(full: string, { start = 0, interval = 100, hold = 900 }: Options = {}) {
   const [reduced] = useState(() => typeof window !== 'undefined' && window.matchMedia(REDUCED_MOTION).matches)
   const [count, setCount] = useState(() => (reduced ? full.length : 0))
   const [ready, setReady] = useState(false)

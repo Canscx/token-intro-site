@@ -42,6 +42,13 @@
   visibility: hidden;
 }
 
+/* 占位层尾部留出光标的宽度（0.05em + 0.06em 间距），光标出现或消失都不改变标题宽度 */
+.typeGhost::after {
+  content: '';
+  display: inline-block;
+  width: 0.11em;
+}
+
 /* 光标：打字时常亮，打完闪两下再淡出 */
 .caret {
   display: inline-block;
