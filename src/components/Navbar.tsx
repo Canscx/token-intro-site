@@ -43,8 +43,6 @@ export function Navbar() {
           <a href="#top" className={s.brand} aria-label={site.brand.full}>
             <BrandMark size={30} className={mark.mark} />
             <span className={s.brandName}>{site.brand.name}</span>
-            <span className={s.brandDivider} aria-hidden="true" />
-            <span className={s.brandTag}>{site.brand.tagline}</span>
           </a>
 
           <nav className={s.nav} aria-label="页面导航">
