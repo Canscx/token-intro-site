@@ -365,11 +365,34 @@ try {
     if (navText.includes(label)) report('导航仍显示已隐藏的板块：' + label)
   }
 
-  // ── 合作版本：没有费率与赠送提示 ──
+  // ── 合作版本：三个版本，交付内容逐档累加，不出现费率 ──
   const plansText = await page.locator('#plans').innerText()
-  for (const word of ['%', '服务费率', '赠送']) {
+  for (const word of ['普通版', '高端定制', '特殊定制']) {
+    if (!plansText.includes(word)) report('合作版本缺少「' + word + '」')
+  }
+  for (const word of ['%', '服务费率', '赠送', '百']) {
     if (plansText.includes(word)) report('合作版本里仍出现「' + word + '」')
   }
+  const versionCounts = await page.locator('#plans [data-version]').evaluateAll((cards) =>
+    cards.map((card) => ({ items: card.querySelectorAll('li').length, checks: card.querySelectorAll('li svg').length })),
+  )
+  if (JSON.stringify(versionCounts.map((v) => v.items)) !== JSON.stringify([4, 12, 16])) {
+    report('三个版本的交付内容项数应为 4、12、16，实际 ' + JSON.stringify(versionCounts.map((v) => v.items)))
+  }
+  if (versionCounts.some((v) => v.items !== v.checks)) report('交付内容每项前面都应有一个对勾图标')
+  const desktopTops = await page.locator('#plans [data-version]').evaluateAll((cards) => cards.map((card) => card.offsetTop))
+  if (desktopTops.length !== 3 || !(desktopTops[0] < desktopTops[1] && desktopTops[1] < desktopTops[2])) report('三个版本应竖着排成三行')
+
+  // 交付内容详情：默认收起，按钮展开
+  const details = page.locator('#plans-details')
+  if (await details.isVisible()) report('交付内容详情默认应收起')
+  await page.getByRole('button', { name: '查看交付内容详情' }).click()
+  const detailsText = await details.innerText()
+  for (const word of ['进项与销项均为算力服务发票及合同', '上下游企业支持指定要求', '销技术开发']) {
+    if (!detailsText.includes(word)) report('交付内容详情缺少「' + word + '」')
+  }
+  await page.getByRole('button', { name: '收起交付内容详情' }).click()
+  if (await details.isVisible()) report('再点一次后交付内容详情应收起')
 
   // ── Token 是什么：内容齐全，且在合作版本之前 ──
   const basicsText = await page.locator('#basics').innerText()
@@ -491,6 +514,8 @@ try {
   if (!(await mpage.locator('#nav-drawer[open]').count())) report('移动端菜单未打开')
   await mpage.locator('#nav-drawer').getByRole('link', { name: '合作版本' }).click()
   if (await mpage.locator('#nav-drawer[open]').count()) report('移动端菜单点击后未关闭')
+  const mobileTops = await mpage.locator('#plans [data-version]').evaluateAll((cards) => cards.map((card) => card.offsetTop))
+  if (mobileTops.length !== 3 || !(mobileTops[0] < mobileTops[1] && mobileTops[1] < mobileTops[2])) report('手机上三个版本应竖着排成三行')
   await mobile.close()
 } finally {
   await browser.close()
