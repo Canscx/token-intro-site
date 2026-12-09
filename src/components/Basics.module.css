@@ -65,13 +65,6 @@
   color: var(--accent);
 }
 
-.divider {
-  flex: none;
-  width: 1px;
-  height: 1em;
-  background: var(--line-strong);
-}
-
 .pair {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);

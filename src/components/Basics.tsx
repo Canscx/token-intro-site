@@ -40,8 +40,6 @@ export function Basics() {
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
-                <span className={s.conceptLabel}>概念</span>
-                <span className={s.divider} aria-hidden="true" />
                 <span>{item.concept}</span>
               </h3>
               <dl className={s.pair}>
