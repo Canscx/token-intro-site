@@ -11,7 +11,7 @@ export function Footer() {
           <BrandMark size={32} className={mark.mark} />
           <div>
             <p className={s.brandName}>{site.brand.full}</p>
-            <p className={s.brandTag}>{site.hero.points.join(' · ')}</p>
+            <p className={s.brandTag}>{site.brand.motto}</p>
           </div>
         </div>
         <nav className={s.nav} aria-label="页脚导航">
