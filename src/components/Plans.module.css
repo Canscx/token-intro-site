@@ -13,10 +13,36 @@
   background: var(--bg);
 }
 
+/* 版本层级：普通版白底 → 高端定制浅蓝 → 特殊定制品牌蓝 */
+.standard {
+  --head-bg: var(--bg);
+  --head-ink: var(--ink);
+  --head-muted: var(--ink-3);
+  --head-label: var(--primary-text);
+  --head-border: var(--line);
+}
+
+.premium {
+  --head-bg: var(--primary-soft);
+  --head-ink: var(--ink);
+  --head-muted: var(--ink-3);
+  --head-label: var(--primary-text);
+  --head-border: transparent;
+}
+
+.custom {
+  --head-bg: var(--primary);
+  --head-ink: #ffffff;
+  --head-muted: #ffffff;
+  --head-label: #ffffff;
+  --head-border: transparent;
+}
+
 .head {
   padding: 24px;
-  background: var(--band);
-  color: var(--band-ink);
+  border-right: 1px solid var(--head-border);
+  background: var(--head-bg);
+  color: var(--head-ink);
 }
 
 .name {
@@ -28,12 +54,12 @@
 .product {
   margin-top: 4px;
   font-size: 14px;
-  color: var(--band-ink-2);
+  color: var(--head-muted);
 }
 
 .head .field {
   margin-top: 20px;
-  color: var(--accent-bright);
+  color: var(--head-label);
 }
 
 .difference {
@@ -157,6 +183,11 @@
 @media (max-width: 899px) {
   .version {
     grid-template-columns: 1fr;
+  }
+
+  .head {
+    border-right: 0;
+    border-bottom: 1px solid var(--head-border);
   }
 
   .items {

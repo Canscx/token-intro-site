@@ -367,6 +367,7 @@ try {
 
   // ── 合作版本：三个版本，交付内容用一句话继承上一档，只列自己新增的，不出现费率 ──
   const plansText = await page.locator('#plans').innerText()
+  if ((await page.locator('#plans-title').innerText()) !== 'Token 与 API 产品介绍') report('合作版本标题应为「Token 与 API 产品介绍」')
   for (const word of ['普通版', '高端定制', '特殊定制']) {
     if (!plansText.includes(word)) report('合作版本缺少「' + word + '」')
   }
@@ -379,7 +380,7 @@ try {
   if (JSON.stringify(versionCounts.map((v) => v.items)) !== JSON.stringify([4, 9, 5])) {
     report('三个版本的交付内容行数应为 4、9、5，实际 ' + JSON.stringify(versionCounts.map((v) => v.items)))
   }
-  for (const word of ['包含普通版的全部内容', '包含高端定制的全部内容']) {
+  for (const word of ['普通版的全部内容', '高端定制的全部内容']) {
     if (!plansText.includes(word)) report('合作版本缺少「' + word + '」')
   }
   if (versionCounts.some((v) => v.items !== v.checks)) report('交付内容每项前面都应有一个对勾图标')

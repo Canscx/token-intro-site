@@ -1,6 +1,6 @@
 export const plans = {
-  title: '合作版本与权益对比',
-  sub: '三个版本｜交付内容与交付周期',
+  title: 'Token 与 API 产品介绍',
+  sub: '三个版本',
   // own 是每个版本自己新增的交付内容；base 指向它完整包含的上一档，页面用一句话概括，不再重复列出
   versions: [
     {

@@ -16,7 +16,7 @@ export function Plans() {
           return (
             <article
               key={version.id}
-              className={s.version}
+              className={`${s.version} ${s[version.id]}`}
               data-version={version.id}
               data-reveal
               style={{ '--delay': `${index * 90}ms` } as React.CSSProperties}
@@ -34,7 +34,7 @@ export function Plans() {
                     {base ? (
                       <li className={s.inherited}>
                         <Check size={16} strokeWidth={2} aria-hidden="true" />
-                        <span>包含{base.name}的全部内容</span>
+                        <span>{base.name}的全部内容</span>
                       </li>
                     ) : null}
                     {version.own.map((item) => (
