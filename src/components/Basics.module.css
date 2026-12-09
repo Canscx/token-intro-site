@@ -166,6 +166,13 @@
   }
 }
 
+@media (max-width: 767px) {
+  /* 窄屏一行放不下六个药丸：去掉箭头，避免箭头落在行首造成错位 */
+  .chain li + li::before {
+    display: none;
+  }
+}
+
 @media (max-width: 559px) {
   .cards {
     grid-template-columns: 1fr;
