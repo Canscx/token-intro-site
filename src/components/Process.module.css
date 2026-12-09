@@ -1,16 +1,18 @@
 .steps {
+  --gap: 24px;
   position: relative;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 24px;
+  gap: var(--gap);
 }
 
+/* 横线从第一个图标中心画到最后一个图标中心：右端 = 最后一列宽度 - 图标半宽 */
 .steps::before,
 .steps::after {
   content: '';
   position: absolute;
   top: 52px;
-  right: 20px;
+  right: calc((100% - 5 * var(--gap)) / 6 - 20px);
   left: 20px;
   height: 1px;
   background: var(--line);
@@ -77,6 +79,7 @@
   .steps::before,
   .steps::after {
     top: 20px;
+    right: auto;
     bottom: 20px;
     left: 20px;
     width: 1px;
