@@ -10,6 +10,8 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState('')
   const drawerRef = useRef<HTMLDialogElement>(null)
+  // 只导航到页面上显示的板块
+  const navItems = site.nav.filter((item) => site.sections[item.id] !== false)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -19,7 +21,7 @@ export function Navbar() {
   }, [])
 
   useEffect(() => {
-    const sections = site.nav
+    const sections = navItems
       .map((item) => document.getElementById(item.id))
       .filter((el): el is HTMLElement => el !== null)
     if (!('IntersectionObserver' in window) || sections.length === 0) return
@@ -47,7 +49,7 @@ export function Navbar() {
 
           <nav className={s.nav} aria-label="页面导航">
             <ul>
-              {site.nav.map((item) => (
+              {navItems.map((item) => (
                 <li key={item.id}>
                   <a href={item.href} aria-current={active === item.id ? 'true' : undefined}>
                     {item.label}
@@ -97,7 +99,7 @@ export function Navbar() {
           </div>
           <nav className={s.drawerNav} aria-label="移动端导航">
             <ul>
-              {site.nav.map((item) => (
+              {navItems.map((item) => (
                 <li key={item.id}>
                   <a href={item.href} onClick={closeDrawer} aria-current={active === item.id ? 'true' : undefined}>
                     {item.label}

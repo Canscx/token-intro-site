@@ -10,11 +10,13 @@ import { Platforms } from './components/Platforms'
 import { Process } from './components/Process'
 import { Requirements } from './components/Requirements'
 import { Resources } from './components/Resources'
+import { site } from './content/site'
 import { ThemeProvider } from './hooks/useTheme'
 import { useReveal } from './hooks/useReveal'
 
 export function App() {
   useReveal()
+  const { sections } = site
 
   return (
     <ThemeProvider>
@@ -24,15 +26,15 @@ export function App() {
       <Navbar />
       <main id="main">
         <Hero />
-        <ChainBand />
-        <BusinessModels />
-        <Deliverables />
-        <Plans />
-        <Addons />
-        <Process />
-        <Requirements />
-        <Resources />
-        <Platforms />
+        {sections.chain ? <ChainBand /> : null}
+        {sections.models ? <BusinessModels /> : null}
+        {sections.deliverables ? <Deliverables /> : null}
+        {sections.plans ? <Plans /> : null}
+        {sections.addons ? <Addons /> : null}
+        {sections.process ? <Process /> : null}
+        {sections.requirements ? <Requirements /> : null}
+        {sections.resources ? <Resources /> : null}
+        {sections.platforms ? <Platforms /> : null}
       </main>
       <Footer />
     </ThemeProvider>

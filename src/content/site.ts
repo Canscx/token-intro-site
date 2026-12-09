@@ -10,7 +10,7 @@ export const site = {
   meta: {
     title: '算力 Token 贸易增量服务｜业务介绍',
     description:
-      '算力 Token 贸易增量服务：当月开票、当月交付、当月走款。Token 分销、MaaS 与私有化部署、AI 驱动的软件快速研发，三种业务模式、三种合作版本。',
+      '算力 Token 贸易增量服务：当月开票、当月交付、当月走款。三种合作版本，按软件交付、研发规范与 Token 综合方案选择；附合作资料模板、发票样张与介绍视频。',
   },
   hero: {
     title: { before: '算力', accent: 'Token', after: '贸易增量服务' },
@@ -35,6 +35,20 @@ export const site = {
     { id: 'process', label: '合作流程', href: '#process' },
     { id: 'requirements', label: '准入门槛', href: '#requirements' },
   ] satisfies NavItem[],
+  // 板块开关：false = 页面不显示（组件与文案保留在仓库里，改回 true 即可恢复，导航项会一起回来）
+  sections: {
+    chain: false,
+    models: false,
+    deliverables: false,
+    addons: false,
+    basics: true,
+    plans: true,
+    process: true,
+    requirements: true,
+    resources: true,
+    video: true,
+    platforms: true,
+  } as Record<string, boolean>,
   platforms: {
     title: '业务平台入口',
     sub: '免费使用整套系统，让资料、交付与风险管理清晰可见',

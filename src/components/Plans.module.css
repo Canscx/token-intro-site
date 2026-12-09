@@ -34,24 +34,6 @@
   color: var(--ink);
 }
 
-.rate {
-  display: block;
-  margin-top: 8px;
-  font-size: clamp(36px, 3.6vw, 48px);
-  font-weight: 600;
-  line-height: 1.05;
-  color: var(--primary-text);
-  font-variant-numeric: tabular-nums;
-}
-
-.rateNote {
-  display: block;
-  margin-top: 6px;
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--ink-3);
-}
-
 .position {
   font-size: 18px;
   font-weight: 600;
@@ -138,30 +120,6 @@
 
 .scopeIn svg {
   color: var(--accent-bright);
-}
-
-.gift {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 24px;
-  padding: 16px 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.giftIcon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--primary-soft);
-  color: var(--primary-text);
 }
 
 @media (max-width: 899px) {

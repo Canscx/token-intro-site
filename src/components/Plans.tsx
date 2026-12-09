@@ -1,16 +1,16 @@
-import { Check, Gift, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { plans } from '../content/plans'
 import { Section } from './Section'
 import s from './Plans.module.css'
 
-const widths = ['21%', '22%', '31%', '26%']
+const widths = ['16%', '24%', '34%', '26%']
 
 export function Plans() {
   return (
     <Section id="plans" title={plans.title} sub={plans.sub}>
       <div data-reveal>
         <table className={s.table}>
-          <caption className="sr-only">三种合作版本的费率、方案定位、核心权益与业务范围对比</caption>
+          <caption className="sr-only">三种合作版本的方案定位、核心权益与业务范围对比</caption>
           <colgroup>
             {widths.map((width) => (
               <col key={width} style={{ width }} />
@@ -30,8 +30,6 @@ export function Plans() {
               <tr key={tier.id} className={tier.featured ? s.featured : undefined}>
                 <th scope="row" className={s.tier}>
                   <span className={s.tierName}>{tier.name}</span>
-                  <span className={s.rate}>{tier.rate}</span>
-                  <span className={s.rateNote}>{tier.rateNote}</span>
                 </th>
                 <td data-label="方案定位">
                   <p className={s.position}>{tier.position}</p>
@@ -64,13 +62,6 @@ export function Plans() {
           </tbody>
         </table>
       </div>
-
-      <p className={s.gift} data-reveal>
-        <span className={s.giftIcon}>
-          <Gift size={18} strokeWidth={1.75} aria-hidden="true" />
-        </span>
-        {plans.gift}
-      </p>
     </Section>
   )
 }
