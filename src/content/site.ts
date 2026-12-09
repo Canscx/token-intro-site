@@ -55,6 +55,8 @@ export const site = {
       '本页为业务介绍材料，具体合作条款以双方签署的合同为准。',
       '发票样张已做脱敏处理，仅供开票格式参考。',
     ],
+    // 工信部 ICP 备案号，点击跳转到备案查询；不需要时设为 null
+    icp: { text: '浙ICP备2025216279号', url: 'https://beian.miit.gov.cn/' },
   },
   // 联系方式：需要时填入，例如 { phone: '13800000000', wechat: 'xxx', email: 'x@y.com' }
   contact: null as null | { phone?: string; wechat?: string; email?: string },

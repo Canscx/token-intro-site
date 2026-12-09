@@ -28,6 +28,13 @@ export function Footer() {
         {site.footer.notes.map((note) => (
           <p key={note}>{note}</p>
         ))}
+        {site.footer.icp ? (
+          <p>
+            <a className={s.icp} href={site.footer.icp.url} target="_blank" rel="noopener noreferrer">
+              {site.footer.icp.text}
+            </a>
+          </p>
+        ) : null}
         {site.contact ? (
           <p>
             {site.contact.phone ? `电话：${site.contact.phone}　` : ''}

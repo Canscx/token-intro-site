@@ -58,3 +58,12 @@
   font-size: 13px;
   color: var(--ink-3);
 }
+
+.icp {
+  transition: color 0.15s;
+}
+
+.icp:hover {
+  color: var(--primary-text);
+  text-decoration: underline;
+}

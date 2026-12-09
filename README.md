@@ -39,7 +39,7 @@ pnpm verify -- --single   # 验证单文件版
 | 想改什么 | 改哪里 | 之后 |
 |---|---|---|
 | 文案、费率、平台网址 | `src/content/*.ts` | `pnpm build` |
-| 品牌名、联系方式 | `src/content/site.ts` 的 `brand`、`contact` | `pnpm brand`（分享图会用到品牌名） |
+| 品牌名、联系方式、备案号 | `src/content/site.ts` 的 `brand`、`contact`、`footer.icp` | `pnpm brand`（分享图会用到品牌名） |
 | 颜色、字体、圆角、间距 | `src/styles/tokens.css`，并同步 `DESIGN.md` | `pnpm verify`（含对比度检查） |
 | Logo | `src/assets/brand/logo-mark.svg` | `pnpm brand` |
 | 发票样张、模板文件 | 替换 `src/assets/invoice/`、`src/assets/downloads/` 下的文件 | `pnpm build` |
