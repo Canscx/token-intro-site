@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -41,12 +41,24 @@ function fontPreload(): Plugin {
   }
 }
 
+// 介绍视频不进仓库：缺文件时提醒，页面会自动隐藏视频区域
+function videoNotice(): Plugin {
+  return {
+    name: 'video-notice',
+    buildStart() {
+      if (!existsSync(asset('./src/assets/video/intro.mp4'))) {
+        this.warn('未找到 src/assets/video/intro.mp4，本次构建不包含介绍视频（页面会自动隐藏该区域）')
+      }
+    },
+  }
+}
+
 // mode === 'single'：产出单个 HTML（脚本、样式、字体、图片、模板全部内联）
 export default defineConfig(({ mode }) => {
   const single = mode === 'single'
   return {
     base: './',
-    plugins: [react(), siteMeta(single), ...(single ? [viteSingleFile()] : [fontPreload()])],
+    plugins: [react(), siteMeta(single), videoNotice(), ...(single ? [viteSingleFile()] : [fontPreload()])],
     // xlsx / docx 默认不被当作静态资源，这里显式声明
     assetsInclude: ['**/*.xlsx', '**/*.docx'],
     resolve: {

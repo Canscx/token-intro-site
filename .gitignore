@@ -11,3 +11,6 @@ dist-single
 
 # 字体源文件（约 17MB）：需要时由 pnpm fonts 自动下载
 scripts/fonts-src/*.ttf
+
+# 介绍视频（约 44MB）：不进仓库，构建时自动带入产物；缺文件时页面不显示视频区域
+src/assets/video/

@@ -5,6 +5,7 @@ import { ChainBand } from './components/ChainBand'
 import { Deliverables } from './components/Deliverables'
 import { Footer } from './components/Footer'
 import { Hero } from './components/Hero'
+import { IntroVideo } from './components/IntroVideo'
 import { Navbar } from './components/Navbar'
 import { Plans } from './components/Plans'
 import { Platforms } from './components/Platforms'
@@ -36,6 +37,7 @@ export function App() {
         {sections.process ? <Process /> : null}
         {sections.requirements ? <Requirements /> : null}
         {sections.resources ? <Resources /> : null}
+        {sections.video ? <IntroVideo /> : null}
         {sections.platforms ? <Platforms /> : null}
       </main>
       <Footer />

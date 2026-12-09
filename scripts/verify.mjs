@@ -1,7 +1,7 @@
 // 多视口、双主题验证：截图 + 横向溢出、裁切文字、图片、字体、控制台错误、对比度与功能断言。
 // 用法：pnpm verify [-- --single]     （--single 验证 dist-single/index.html）
 import { createHash } from 'node:crypto'
-import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -30,6 +30,7 @@ const mime = {
   '.woff2': 'font/woff2',
   '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.mp4': 'video/mp4',
 }
 
 function serve(dir) {
@@ -40,7 +41,22 @@ function serve(dir) {
       res.writeHead(404).end('not found')
       return
     }
-    res.writeHead(200, { 'content-type': mime[extname(file)] ?? 'application/octet-stream' })
+    const headers = { 'content-type': mime[extname(file)] ?? 'application/octet-stream', 'accept-ranges': 'bytes' }
+    const size = statSync(file).size
+    // 视频按 Range 分段请求，和真实静态服务器一致
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '')
+    if (range) {
+      const start = Number(range[1])
+      const end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1
+      if (start > end) {
+        res.writeHead(416, { 'content-range': `bytes */${size}` }).end()
+        return
+      }
+      res.writeHead(206, { ...headers, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': end - start + 1 })
+      createReadStream(file, { start, end }).pipe(res)
+      return
+    }
+    res.writeHead(200, { ...headers, 'content-length': size })
     createReadStream(file).pipe(res)
   })
   return new Promise((done) => server.listen(0, '127.0.0.1', () => done(server)))
@@ -340,6 +356,48 @@ try {
   if ((await page.getByRole('link', { name: '算力 Token · 贸易增量服务', exact: true }).count()) !== 1) {
     report('品牌链接的可访问名应为「算力 Token · 贸易增量服务」')
   }
+
+  // ── 隐藏的板块：不在 DOM，刷新后也不在 ──
+  const hiddenSelector = '#chain, #models, #deliverables, #addons'
+  if (await page.locator(hiddenSelector).count()) report('应隐藏的板块仍在页面上')
+  const navText = await page.locator('header').first().innerText()
+  for (const label of ['业务模式', '交付成果', '增值服务']) {
+    if (navText.includes(label)) report('导航仍显示已隐藏的板块：' + label)
+  }
+
+  // ── 合作版本：没有费率与赠送提示 ──
+  const plansText = await page.locator('#plans').innerText()
+  for (const word of ['%', '服务费率', '赠送']) {
+    if (plansText.includes(word)) report('合作版本里仍出现「' + word + '」')
+  }
+
+  // ── Token 是什么：内容齐全，且在合作版本之前 ──
+  const basicsText = await page.locator('#basics').innerText()
+  const basicsWords = ['核心结论', '服务器', '算力', '模型', 'Token', '智能体', 'MaaS', '货车', '汽油', '司机', '运费', '自动配送线路', '运输公司']
+  for (const word of basicsWords) {
+    if (!basicsText.includes(word)) report('「Token 是什么」缺少「' + word + '」')
+  }
+  const basicsFirst = await page.evaluate(() => {
+    const basics = document.getElementById('basics')
+    const plans = document.getElementById('plans')
+    return Boolean(basics && plans && basics.compareDocumentPosition(plans) & Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+  if (!basicsFirst) report('「Token 是什么」应位于「合作版本」之前')
+
+  // ── 介绍视频：构建产物里有文件 ──
+  const videoSource = join(root, 'src', 'assets', 'video', 'intro.mp4')
+  const outRoot = join(root, single ? 'dist-single' : 'dist')
+  if (existsSync(videoSource)) {
+    // 单文件版的视频放在输出根目录，普通构建在 assets/ 里
+    const mp4 = [join(outRoot, 'assets'), outRoot].flatMap((dir) =>
+      existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith('.mp4')).map((name) => join(dir, name)) : [],
+    )
+    if (mp4.length !== 1) report('构建产物里应恰好有一个介绍视频文件，实际 ' + mp4.length + ' 个')
+    else if (statSync(mp4[0]).size !== statSync(videoSource).size) report('构建产物里的介绍视频与源文件大小不一致')
+    if (single && statSync(join(outRoot, 'index.html')).size > 5_000_000) report('单文件版不应把视频内联进 HTML')
+  } else if (await page.locator('#video').count()) {
+    report('没有视频文件时不应显示介绍视频区域')
+  }
   // 品牌资源
   if (single) {
     const html = readFileSync(join(root, 'dist-single', 'index.html'), 'utf8')
@@ -378,6 +436,23 @@ try {
     if (download.suggestedFilename() !== name) report(`下载文件名应为 ${name}，实际 ${download.suggestedFilename()}`)
     const path = await download.path()
     if (!path || sha(readFileSync(path)) !== sha(readFileSync(sources[name]))) report(`下载内容与原模板不一致：${name}`)
+  }
+
+  // 介绍视频：能读取元数据，下载得到同一个文件
+  if (existsSync(videoSource)) {
+    const player = page.locator('#video video')
+    await player.evaluate((el) =>
+      new Promise((done) => (el.readyState >= 1 ? done() : el.addEventListener('loadedmetadata', done, { once: true }))),
+    )
+    const meta = await player.evaluate((el) => ({ duration: el.duration, width: el.videoWidth, height: el.videoHeight }))
+    if (!(meta.duration > 300 && meta.duration < 360)) report('介绍视频时长异常：' + meta.duration)
+    if (meta.width !== 960 || meta.height !== 540) report('介绍视频尺寸异常：' + meta.width + '×' + meta.height)
+    if (!single) {
+      const [download] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.getByRole('link', { name: '下载视频' }).click()])
+      if (download.suggestedFilename() !== '介绍视频.mp4') report('视频下载文件名应为 介绍视频.mp4，实际 ' + download.suggestedFilename())
+      const path = await download.path()
+      if (!path || sha(readFileSync(path)) !== sha(readFileSync(videoSource))) report('下载的视频与源文件不一致')
+    }
   }
 
   // 发票放大
