@@ -1,4 +1,5 @@
 import { Addons } from './components/Addons'
+import { Basics } from './components/Basics'
 import { BusinessModels } from './components/BusinessModels'
 import { ChainBand } from './components/ChainBand'
 import { Deliverables } from './components/Deliverables'
@@ -29,6 +30,7 @@ export function App() {
         {sections.chain ? <ChainBand /> : null}
         {sections.models ? <BusinessModels /> : null}
         {sections.deliverables ? <Deliverables /> : null}
+        {sections.basics ? <Basics /> : null}
         {sections.plans ? <Plans /> : null}
         {sections.addons ? <Addons /> : null}
         {sections.process ? <Process /> : null}
