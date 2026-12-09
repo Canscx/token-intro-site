@@ -365,7 +365,7 @@ try {
     if (navText.includes(label)) report('导航仍显示已隐藏的板块：' + label)
   }
 
-  // ── 合作版本：三个版本，交付内容逐档累加，不出现费率 ──
+  // ── 合作版本：三个版本，交付内容用一句话继承上一档，只列自己新增的，不出现费率 ──
   const plansText = await page.locator('#plans').innerText()
   for (const word of ['普通版', '高端定制', '特殊定制']) {
     if (!plansText.includes(word)) report('合作版本缺少「' + word + '」')
@@ -376,8 +376,11 @@ try {
   const versionCounts = await page.locator('#plans [data-version]').evaluateAll((cards) =>
     cards.map((card) => ({ items: card.querySelectorAll('li').length, checks: card.querySelectorAll('li svg').length })),
   )
-  if (JSON.stringify(versionCounts.map((v) => v.items)) !== JSON.stringify([4, 12, 16])) {
-    report('三个版本的交付内容项数应为 4、12、16，实际 ' + JSON.stringify(versionCounts.map((v) => v.items)))
+  if (JSON.stringify(versionCounts.map((v) => v.items)) !== JSON.stringify([4, 9, 5])) {
+    report('三个版本的交付内容行数应为 4、9、5，实际 ' + JSON.stringify(versionCounts.map((v) => v.items)))
+  }
+  for (const word of ['包含普通版的全部内容', '包含高端定制的全部内容']) {
+    if (!plansText.includes(word)) report('合作版本缺少「' + word + '」')
   }
   if (versionCounts.some((v) => v.items !== v.checks)) report('交付内容每项前面都应有一个对勾图标')
   const desktopTops = await page.locator('#plans [data-version]').evaluateAll((cards) => cards.map((card) => card.offsetTop))

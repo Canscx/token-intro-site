@@ -11,8 +11,8 @@ export function Plans() {
     <Section id="plans" title={plans.title} sub={plans.sub}>
       <div className={s.versions}>
         {plans.versions.map((version, index) => {
-          // 交付内容逐档累加：每个版本都包含前面版本的全部小点
-          const items = plans.versions.slice(0, index + 1).flatMap((previous) => previous.own)
+          // 上一档的内容用一句话概括，这里只列本档自己新增的
+          const base = version.base ? plans.versions.find((previous) => previous.id === version.base) : null
           return (
             <article
               key={version.id}
@@ -31,7 +31,13 @@ export function Plans() {
                 <div>
                   <p className={s.field}>交付内容</p>
                   <ul className={s.items}>
-                    {items.map((item) => (
+                    {base ? (
+                      <li className={s.inherited}>
+                        <Check size={16} strokeWidth={2} aria-hidden="true" />
+                        <span>包含{base.name}的全部内容</span>
+                      </li>
+                    ) : null}
+                    {version.own.map((item) => (
                       <li key={item}>
                         <Check size={16} strokeWidth={2} aria-hidden="true" />
                         <span>{item}</span>

@@ -81,6 +81,16 @@
   color: var(--ok);
 }
 
+/* 继承项：用一句话概括上一档的全部内容 */
+.inherited {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+
+.inherited svg {
+  color: var(--primary-text);
+}
+
 .cycle {
   display: flex;
   align-items: center;

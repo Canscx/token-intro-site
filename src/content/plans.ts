@@ -1,11 +1,12 @@
 export const plans = {
   title: '合作版本与权益对比',
   sub: '三个版本｜交付内容与交付周期',
-  // own 是每个版本自己新增的交付内容；页面按顺序累加显示，所以高端定制含普通版的四项，特殊定制含前两版的十二项
+  // own 是每个版本自己新增的交付内容；base 指向它完整包含的上一档，页面用一句话概括，不再重复列出
   versions: [
     {
       id: 'standard',
       name: '普通版',
+      base: null as null | 'standard' | 'premium',
       product: 'Token 算力',
       difference: '单一 Token 服务｜销售 Token',
       own: ['API 网关', '多模型聚合', '消耗明细', '模型试用'],
@@ -16,6 +17,7 @@ export const plans = {
     {
       id: 'premium',
       name: '高端定制',
+      base: 'standard' as 'standard',
       product: 'Token 算力 + 软件开发',
       difference: 'Token 与软件开发一体交付',
       own: [
@@ -35,6 +37,7 @@ export const plans = {
     {
       id: 'custom',
       name: '特殊定制',
+      base: 'premium' as 'premium',
       product: 'Token 算力 + 软件开发',
       difference: '自研 Token 采购与批量开发',
       own: ['独立二次开发', '项目与合同定制', '自研 Token 采购', '大模型软件服务'],
