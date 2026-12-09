@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { Fragment, type CSSProperties } from 'react'
 import { Code2, Coins, Server } from 'lucide-react'
 import { site } from '../content/site'
 import s from './Hero.module.css'
@@ -12,14 +12,19 @@ export function Hero() {
     <section id="top" className={s.hero} aria-labelledby="hero-title">
       <div className={`container ${s.grid}`}>
         <div className={s.copy}>
-          <p className={`${s.badge} hero-enter`}>{hero.badge}</p>
-          <h1 id="hero-title" className={`${s.title} hero-enter`} style={delay(60)}>
-            {hero.title.map((line) => (
-              <span key={line.what}>
-                <span className={s.when}>{line.when}</span>
-                {line.what}
-              </span>
+          <p className={`${s.kicker} hero-enter`}>
+            {hero.kicker.map((part, index) => (
+              <Fragment key={part}>
+                {index > 0 ? <span className={s.kickerDot}>·</span> : null}
+                {part}
+              </Fragment>
             ))}
+          </p>
+          <h1 id="hero-title" className={`${s.title} hero-enter`} style={delay(60)}>
+            <span>
+              {hero.title.before} <em>{hero.title.accent}</em>
+            </span>
+            <span>{hero.title.after}</span>
           </h1>
           <p className={`${s.lead} hero-enter`} style={delay(120)}>
             {hero.lead}

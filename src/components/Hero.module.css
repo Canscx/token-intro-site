@@ -9,21 +9,23 @@
   align-items: center;
 }
 
-.badge {
-  display: inline-flex;
+.kicker {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  height: 30px;
-  padding: 0 14px;
-  border-radius: var(--r-pill);
-  background: var(--bg-strong);
-  color: var(--ink-2);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: clamp(17px, 1.6vw, 22px);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.kickerDot {
+  margin-inline: 0.45em;
 }
 
 .title {
-  margin-top: 24px;
-  font-size: clamp(36px, 5.2vw, 64px);
+  margin-top: 20px;
+  font-size: clamp(40px, 5.8vw, 76px);
   font-weight: 600;
   line-height: 1.14;
   letter-spacing: 0;
@@ -34,10 +36,9 @@
   display: block;
 }
 
-.when {
-  margin-right: 0.14em;
-  font-weight: 500;
-  color: var(--ink-3);
+.title em {
+  font-style: normal;
+  color: var(--primary-text);
 }
 
 .lead {

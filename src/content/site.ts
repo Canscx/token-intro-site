@@ -12,12 +12,8 @@ export const site = {
       '算力 Token 贸易增量服务：当月开票、当月交付、当月走款。Token 分销、MaaS 与私有化部署、AI 驱动的软件快速研发，三种业务模式、三种合作版本。',
   },
   hero: {
-    title: [
-      { when: '当月', what: '开票' },
-      { when: '当月', what: '交付' },
-      { when: '当月', what: '走款' },
-    ],
-    badge: '算力 Token · 贸易增量服务',
+    kicker: ['当月开票', '当月交付', '当月走款'],
+    title: { before: '算力', accent: 'Token', after: '贸易增量服务' },
     lead: '聚焦算力 Token 贸易增量需求，助力合作高效推进。',
     points: ['流程清晰', '节点明确', '高效协同'],
     primary: { label: '查看合作版本', href: '#plans' },

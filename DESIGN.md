@@ -48,7 +48,7 @@ colors:
 typography:
   font-sans: "Geist, 'Noto Sans SC', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', 'Source Han Sans SC', system-ui, sans-serif"
   font-mono: "'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace"
-  display: "clamp(34px, 5vw, 60px) / 600 / 1.15 / 0"
+  display: "clamp(40px, 5.8vw, 76px) / 600 / 1.14 / 0"
   h2: "clamp(26px, 3.2vw, 40px) / 600 / 1.2 / 0"
   h3: "clamp(20px, 2vw, 26px) / 600 / 1.3 / 0"
   title: "18px / 600 / 1.4"
@@ -125,7 +125,7 @@ motion:
 
 | 层级 | 字号 | 字重 | 行高 | 用途 |
 |---|---|---|---|---|
-| display | `clamp(34px, 5vw, 60px)` | 600 | 1.15 | 首屏 H1 |
+| display | `clamp(40px, 5.8vw, 76px)` | 600 | 1.14 | 首屏 H1 |
 | h2 | `clamp(26px, 3.2vw, 40px)` | 600 | 1.2 | 板块标题 |
 | h3 | `clamp(20px, 2vw, 26px)` | 600 | 1.3 | 条目标题 |
 | title | 18px | 600 | 1.4 | 卡片标题、列表主项 |
@@ -140,7 +140,9 @@ motion:
 - **标题 600、正文 400**，只这两档加 500（按钮、导航）。
 - **数字**在表格和价格处开启 `font-variant-numeric: tabular-nums`，让小数点和逗号对齐。
 - 正文行宽上限约 40 个汉字（`max-width: 40em`）。
-- 不使用全大写正文；英文小标签全站最多一处（首屏品牌标签）。
+- 不使用全大写正文。
+
+**首屏**：灰色小标题（`--ink-3`，17–22px，用「·」分隔）→ H1 两行 → 一句说明 → 三个要点 → 两个按钮。H1 里的「Token」用 `--primary-text` 单色高亮，不做渐变。
 
 ## 4. 品牌标记（Logo）与 Favicon
 

@@ -61,7 +61,8 @@ const og = `
       <span style="font-size:24px;color:#66717f">${site.brand.tagline}</span>
     </div>
     <div>
-      <p style="margin:0;font-size:66px;font-weight:600;line-height:1.2;color:#0b1f3a;white-space:nowrap">${site.hero.title.map((line) => line.when + line.what).join('、')}</p>
+      <p style="margin:0 0 18px;font-size:28px;font-weight:500;color:#5f6a78">${site.hero.kicker.join('·')}</p>
+      <p style="margin:0;font-size:72px;font-weight:600;line-height:1.16;color:#0b1f3a;white-space:nowrap">${site.hero.title.before} <span style="color:#1668dc">${site.hero.title.accent}</span><br/>${site.hero.title.after}</p>
       <p style="margin:24px 0 0;font-size:30px;color:#46546a">${site.hero.lead}</p>
     </div>
     <div style="display:flex;gap:14px">
