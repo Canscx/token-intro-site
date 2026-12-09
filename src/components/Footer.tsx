@@ -6,7 +6,7 @@ import s from './Footer.module.css'
 export function Footer() {
   return (
     <footer className={s.footer}>
-      <div className={`container ${s.inner}`}>
+      <div className={`container ${s.inner}`} data-reveal>
         <div className={s.brand}>
           <BrandMark size={32} className={mark.mark} />
           <div>
@@ -24,7 +24,7 @@ export function Footer() {
           </ul>
         </nav>
       </div>
-      <div className={`container ${s.legal}`}>
+      <div className={`container ${s.legal}`} data-reveal>
         {site.footer.notes.map((note) => (
           <p key={note}>{note}</p>
         ))}

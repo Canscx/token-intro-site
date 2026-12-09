@@ -16,7 +16,7 @@ export function Section({ id, title, sub, tone = 'plain', children }: Props) {
   return (
     <section id={id} className={`section${toneClass}`} aria-labelledby={`${id}-title`}>
       <div className="container">
-        <header className="section-head">
+        <header className="section-head" data-reveal>
           <h2 id={`${id}-title`} className="section-title">
             {title}
           </h2>

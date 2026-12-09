@@ -5,9 +5,9 @@ import s from './ChainBand.module.css'
 export function ChainBand() {
   return (
     <Section id="chain" tone="soft" title={chain.title} sub={chain.sub}>
-      <div className={s.cols} data-reveal>
-        {chain.columns.map((column) => (
-          <article key={column.label} className={s.col}>
+      <div className={s.cols}>
+        {chain.columns.map((column, index) => (
+          <article key={column.label} className={s.col} data-reveal style={{ '--delay': `${index * 90}ms` } as React.CSSProperties}>
             <p className={s.label}>{column.label}</p>
             <h3 className={s.colTitle}>{column.title}</h3>
             {'groups' in column ? (

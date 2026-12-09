@@ -66,7 +66,7 @@
 
   /* 动效 */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur: 500ms;
+  --dur: 600ms;
 }
 
 [data-theme='dark'] {

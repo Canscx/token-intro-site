@@ -134,13 +134,34 @@ table {
 }
 
 .section-head {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: 32px;
   align-items: end;
   padding-bottom: 24px;
   margin-bottom: 40px;
-  border-bottom: 1px solid var(--line);
+}
+
+/* 标题下的发丝线：进入视口时从左向右画出 */
+.section-head::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+html.js .section-head::after {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.9s var(--ease) 0.2s;
+}
+
+html.js .section-head[data-visible]::after {
+  transform: scaleX(1);
 }
 
 .section-title {
@@ -168,8 +189,8 @@ table {
   color: var(--band-ink-2);
 }
 
-.section-band .section-head {
-  border-color: var(--band-line);
+.section-band .section-head::after {
+  background: var(--band-line);
 }
 
 @media (max-width: 899px) {
@@ -282,10 +303,10 @@ table {
   animation-delay: var(--delay, 0ms);
 }
 
-/* 入场效果只在脚本运行后启用；脚本未运行时内容默认可见 */
+/* 入场效果只在脚本运行后启用 */
 html.js [data-reveal] {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(16px);
   transition:
     opacity var(--dur) var(--ease),
     transform var(--dur) var(--ease);
