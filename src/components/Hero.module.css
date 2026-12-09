@@ -26,6 +26,54 @@
   color: var(--primary-text);
 }
 
+/* 打字机：占位层与已打出的文字叠在同一格里，宽度始终由完整单词决定 */
+.type {
+  display: inline-grid;
+  vertical-align: baseline;
+}
+
+.typeGhost,
+.typeLive {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.typeGhost {
+  visibility: hidden;
+}
+
+/* 光标：打字时常亮，打完闪两下再淡出 */
+.caret {
+  display: inline-block;
+  width: 0.05em;
+  height: 0.86em;
+  margin-left: 0.06em;
+  border-radius: 1px;
+  background: var(--primary-text);
+  vertical-align: -0.08em;
+}
+
+.caret[data-caret='idle'] {
+  animation: caret-blink 1s steps(1, end) infinite;
+}
+
+.caret[data-caret='fading'] {
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
 .lead {
   max-width: 32em;
   margin-top: 28px;

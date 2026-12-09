@@ -52,7 +52,7 @@ pnpm verify -- --single   # 验证单文件版
 src/content/      文案数据
 src/components/   页面板块与基础组件
 src/styles/       设计令牌与基础样式
-src/hooks/        主题、入场动画、清单进度
+src/hooks/        主题、入场动画、打字机、清单进度
 src/assets/       Logo、字体子集、发票样张、模板
 scripts/          字体裁剪、内容校验、品牌导出、验证
 public/           favicon、分享图、品牌资产

@@ -172,6 +172,16 @@ const audit = () => {
 
 const settle = async (page) => {
   await page.evaluate(() => document.fonts.ready)
+  // 等首屏打字机打完，截图与审计都取终态
+  try {
+    await page.waitForFunction(
+      () => document.querySelector('[data-typewriter]')?.getAttribute('data-phase') === 'done',
+      null,
+      { timeout: 5000 },
+    )
+  } catch {
+    report('首屏打字机 5 秒内没有结束')
+  }
   // 滚一遍页面，触发入场动画，再回到顶部
   await page.evaluate(async () => {
     const html = document.documentElement
@@ -228,6 +238,89 @@ try {
   await page.goto(baseUrl, { waitUntil: 'load' })
   await page.evaluate(() => document.fonts.ready)
 
+  // ── 首屏打字机 ──
+  const typing = await page.evaluate(async () => {
+    const live = document.querySelector('[data-typewriter-live]')
+    const title = document.querySelector('#hero-title')
+    const box = document.querySelector('[data-typewriter]')
+    const line2 = title.querySelector(':scope > span:last-child')
+    const snapshot = () => ({
+      boxWidth: box.getBoundingClientRect().width,
+      titleHeight: title.getBoundingClientRect().height,
+      line2Offset: line2.getBoundingClientRect().top - title.getBoundingClientRect().top,
+    })
+    const samples = []
+    const before = snapshot()
+    const started = performance.now()
+    while (performance.now() - started < 3200) {
+      samples.push(live.textContent.length)
+      await new Promise((done) => setTimeout(done, 40))
+    }
+    return {
+      samples,
+      before,
+      after: snapshot(),
+      text: live.textContent,
+      caret: document.querySelectorAll('[data-caret]').length,
+    }
+  })
+  const moved = ['boxWidth', 'titleHeight', 'line2Offset'].some((key) => Math.abs(typing.before[key] - typing.after[key]) > 1)
+  if (typing.samples.some((n, i) => i > 0 && n < typing.samples[i - 1])) report('打字机字符数出现回退')
+  if (!typing.samples.some((n) => n > 0 && n < 5)) report('没有观察到打字过程（字符数应从 0 逐步增加到 5）')
+  if (typing.text !== 'Token') report('打字机结束后应为 Token，实际「' + typing.text + '」')
+  if (typing.caret !== 0) report('打字机结束后光标未移除')
+  if (moved) report('打字过程中标题尺寸或位置发生变化：' + JSON.stringify(typing.before) + ' → ' + JSON.stringify(typing.after))
+  if ((await page.getByRole('heading', { level: 1, name: '算力 Token 贸易增量服务', exact: true }).count()) !== 1) {
+    report('H1 的可访问名应为「算力 Token 贸易增量服务」')
+  }
+
+  // 减少动态效果：直接显示完整单词，不出光标
+  const calm = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
+  const calmPage = await calm.newPage()
+  await calmPage.goto(baseUrl, { waitUntil: 'load' })
+  const calmState = await calmPage.evaluate(() => ({
+    text: document.querySelector('[data-typewriter-live]').textContent,
+    caret: document.querySelectorAll('[data-caret]').length,
+    phase: document.querySelector('[data-typewriter]').getAttribute('data-phase'),
+  }))
+  if (calmState.text !== 'Token' || calmState.caret !== 0 || calmState.phase !== 'done') {
+    report('减少动态效果时应直接显示完整单词且无光标：' + JSON.stringify(calmState))
+  }
+  await calm.close()
+
+  // 预览图：打字中 + 完成后
+  const previewDir = join(outDir, 'preview')
+  mkdirSync(previewDir, { recursive: true })
+  const shotPage = await context.newPage()
+  await shotPage.goto(baseUrl, { waitUntil: 'load' })
+  try {
+    await shotPage.waitForFunction(
+      () => {
+        const el = document.querySelector('[data-typewriter-live]')
+        const n = el ? el.textContent.length : 0
+        return n >= 2 && n < 5
+      },
+      null,
+      { timeout: 5000, polling: 20 },
+    )
+    await shotPage.locator('#hero-title').screenshot({ path: join(previewDir, 'type-mid.png') })
+  } catch {
+    report('未能截到打字过程中的画面')
+  }
+  await shotPage.waitForFunction(
+    () => document.querySelector('[data-typewriter]')?.getAttribute('data-phase') === 'done',
+    null,
+    { timeout: 5000 },
+  )
+  await shotPage.locator('#hero-title').screenshot({ path: join(previewDir, 'type-done.png') })
+  await shotPage.close()
+
+  // ── 导航栏品牌区：只有标记 +「算力 Token」 ──
+  if ((await page.locator('header').first().innerText()).includes('贸易增量服务')) report('导航栏仍显示副名「贸易增量服务」')
+  if ((await page.locator('header a[href="#top"] > span').count()) !== 2) report('导航栏品牌链接应只有标记和名称两个子元素')
+  if ((await page.getByRole('link', { name: '算力 Token · 贸易增量服务', exact: true }).count()) !== 1) {
+    report('品牌链接的可访问名应为「算力 Token · 贸易增量服务」')
+  }
   // 品牌资源
   if (single) {
     const html = readFileSync(join(root, 'dist-single', 'index.html'), 'utf8')
