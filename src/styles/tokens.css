@@ -1,0 +1,106 @@
+:root {
+  color-scheme: light;
+
+  /* 颜色 */
+  --bg: #ffffff;
+  --bg-soft: #f6f8fa;
+  --bg-strong: #eef1f5;
+  --line: #dde2e9;
+  --line-soft: #eaedf1;
+  --line-strong: #c3cbd6;
+  --ink: #0b1f3a;
+  --ink-2: #46546a;
+  --ink-3: #5f6a78;
+  --primary: #1668dc;
+  --primary-hover: #1257b8;
+  --primary-text: #1668dc;
+  --primary-soft: #eaf2fd;
+  --accent: #0b8794;
+  --accent-bright: #16b8c4;
+  --ok: #0a7b4e;
+  --warn: #9a6200;
+  --bad: #c42b3a;
+  --band: #0b1f3a;
+  --band-2: #12294a;
+  --band-line: rgba(255, 255, 255, 0.14);
+  --band-ink: #ffffff;
+  --band-ink-2: #b4c2d6;
+  --scrim: rgba(8, 13, 22, 0.6);
+
+  /* 资金过夜条形色阶：由浅到深表示加收递增 */
+  --bar-1: #a9c8f3;
+  --bar-2: #6fa3ea;
+  --bar-3: #3a82e2;
+  --bar-4: #1668dc;
+
+  --shadow: 0 4px 12px rgba(11, 31, 58, 0.06);
+
+  /* 圆角 */
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+
+  /* 间距 */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --s-24: 96px;
+  --section-y: clamp(56px, 8vw, 96px);
+  --container: 1200px;
+  --gutter: clamp(20px, 4vw, 32px);
+  --nav-h: 64px;
+
+  /* 字体 */
+  --font-sans: 'Geist', 'Noto Sans SC', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', 'Source Han Sans SC',
+    system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* 动效 */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 500ms;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #080d16;
+  --bg-soft: #0d1522;
+  --bg-strong: #16202f;
+  --line: #223149;
+  --line-soft: #1a273b;
+  --line-strong: #3a4c66;
+  --ink: #f2f5f9;
+  --ink-2: #b4bfce;
+  --ink-3: #8c9aac;
+  --primary: #1668dc;
+  --primary-hover: #2f7fe8;
+  --primary-text: #6ea8ff;
+  --primary-soft: #12294a;
+  --accent: #3cc5d0;
+  --accent-bright: #16b8c4;
+  --ok: #3dd68c;
+  --warn: #f0b429;
+  --bad: #ff6b78;
+  --band: #0b1f3a;
+  --band-2: #12294a;
+  --band-line: rgba(255, 255, 255, 0.14);
+  --band-ink: #ffffff;
+  --band-ink-2: #b4c2d6;
+  --scrim: rgba(0, 0, 0, 0.72);
+
+  --bar-1: #2c4f80;
+  --bar-2: #3f73b8;
+  --bar-3: #5c97e6;
+  --bar-4: #8dbcf7;
+
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}

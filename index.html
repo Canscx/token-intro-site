@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>%SITE_TITLE%</title>
+    <meta name="description" content="%SITE_DESC%" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="%SITE_TITLE%" />
+    <meta property="og:description" content="%SITE_DESC%" />
+    <meta property="og:image" content="./og-image.png" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <script>
+      // 首帧前确定主题，避免闪烁。默认浅色；只有用户手动切换过才记住。
+      ;(function () {
+        try {
+          var stored = localStorage.getItem('theme')
+          document.documentElement.setAttribute('data-theme', stored === 'dark' ? 'dark' : 'light')
+          document.documentElement.classList.add('js')
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="margin: 0; padding: 32px 24px; font: 16px/1.7 sans-serif; color: #0b1f3a">
+        算力 Token 贸易增量服务｜业务介绍。本页需要启用 JavaScript 才能显示完整内容。
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

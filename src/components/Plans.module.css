@@ -1,0 +1,232 @@
+.table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.table th,
+.table td {
+  padding: 24px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  padding-block: 14px;
+  background: var(--bg-soft);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.table thead th:first-child {
+  border-top-left-radius: var(--r-md);
+}
+
+.table thead th:last-child {
+  border-top-right-radius: var(--r-md);
+}
+
+.tierName {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.rate {
+  display: block;
+  margin-top: 8px;
+  font-size: clamp(36px, 3.6vw, 48px);
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--primary-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.rateNote {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.position {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.fit {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.base {
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.benefits {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.base + .benefits {
+  margin-top: 6px;
+}
+
+.benefits li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.benefits li::before {
+  content: '';
+  position: absolute;
+  top: 0.7em;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.scope ul {
+  display: grid;
+  gap: 8px;
+}
+
+.scope li,
+.scopeIn li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.scope svg,
+.scopeIn svg {
+  margin-top: 4px;
+}
+
+.scope svg {
+  color: var(--ink-3);
+}
+
+.featured th,
+.featured td {
+  background: var(--primary-soft);
+}
+
+.table .scopeIn {
+  background: var(--band);
+  color: var(--band-ink);
+}
+
+.scopeIn li {
+  color: var(--band-ink);
+}
+
+.scopeIn svg {
+  color: var(--accent-bright);
+}
+
+.gift {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.giftIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+
+@media (max-width: 899px) {
+  .table,
+  .table tbody,
+  .table tr,
+  .table th,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+
+  .table colgroup {
+    display: none;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .table tr {
+    overflow: hidden;
+    margin-bottom: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+  }
+
+  .table th,
+  .table td {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .table td:last-child {
+    border-bottom: 0;
+  }
+
+  .tier {
+    background: var(--bg-soft);
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .featured th,
+  .featured td {
+    background: var(--primary-soft);
+  }
+
+  .featured .scopeIn {
+    background: var(--band);
+  }
+
+  .featured .scopeIn::before {
+    color: var(--band-ink-2);
+  }
+}

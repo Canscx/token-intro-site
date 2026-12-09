@@ -1,0 +1,205 @@
+.block + .block {
+  margin-top: 56px;
+}
+
+.blockHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 20px;
+}
+
+.blockTitle {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.blockNote {
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.chart {
+  padding: 44px 28px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg);
+}
+
+.tier,
+.axis {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 104px;
+  gap: 20px;
+  align-items: center;
+}
+
+.tier {
+  padding-block: 12px;
+}
+
+.fee {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.track {
+  position: relative;
+  height: 12px;
+  border-radius: var(--r-pill);
+  background: var(--bg-strong);
+}
+
+.track::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  left: 20%;
+  border-left: 1px dashed var(--line-strong);
+}
+
+.range {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--r-pill);
+  transform-origin: left center;
+}
+
+.dot {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--bg);
+}
+
+.giftLabel {
+  position: absolute;
+  bottom: 20px;
+  transform: translateX(-50%);
+  padding-inline: 6px;
+  border-radius: var(--r-xs);
+  background: var(--bg);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.rangeText {
+  font-size: 14px;
+  text-align: right;
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.axis {
+  padding-top: 8px;
+}
+
+.axis div {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.services {
+  padding: 8px 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg);
+}
+
+.service {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 32px;
+  align-items: start;
+  padding-block: 24px;
+}
+
+.service + .service {
+  border-top: 1px solid var(--line);
+}
+
+.serviceName {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.priceNum {
+  font-size: clamp(26px, 2.6vw, 32px);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--primary-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.priceUnit {
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.serviceDetail {
+  display: grid;
+  gap: 6px;
+  padding-top: 4px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 767px) {
+  .chart {
+    padding: 40px 20px 16px;
+  }
+
+  .services {
+    padding: 4px 20px;
+  }
+
+  .service {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 559px) {
+  .tier {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+  }
+
+  .track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .axis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .axis > span {
+    display: none;
+  }
+}

@@ -1,0 +1,43 @@
+.toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-pill);
+  color: var(--ink-2);
+  transition: background-color 0.15s;
+}
+
+.toggle:hover {
+  background: var(--bg-strong);
+  color: var(--ink);
+}
+
+.icon {
+  position: absolute;
+  transition:
+    opacity 0.2s var(--ease),
+    transform 0.3s var(--ease);
+}
+
+.sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.moon {
+  opacity: 0;
+  transform: rotate(-60deg) scale(0.6);
+}
+
+.toggle[aria-pressed='true'] .sun {
+  opacity: 0;
+  transform: rotate(60deg) scale(0.6);
+}
+
+.toggle[aria-pressed='true'] .moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}

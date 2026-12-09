@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="算力 Token">
+  <rect width="64" height="64" rx="16" fill="#FFFFFF"/>
+  <path d="M16 21H48M32 21V44" stroke="#1668DC" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="32" cy="21" r="7.6" fill="#FFFFFF"/>
+  <circle cx="32" cy="21" r="5.2" fill="#16B8C4"/>
+</svg>

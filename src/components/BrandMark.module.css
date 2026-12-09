@@ -1,0 +1,9 @@
+.mark {
+  display: block;
+  flex: none;
+}
+
+.mark :global(svg) {
+  width: 100%;
+  height: 100%;
+}

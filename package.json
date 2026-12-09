@@ -1,0 +1,35 @@
+{
+  "name": "token-intro-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "算力 Token 贸易增量服务｜业务介绍页",
+  "scripts": {
+    "dev": "vite",
+    "fonts": "node scripts/subset-fonts.mjs",
+    "check": "node scripts/check-content.mjs && node scripts/check-font-coverage.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/subset-fonts.mjs && tsc --noEmit && vite build",
+    "build:single": "node scripts/subset-fonts.mjs && tsc --noEmit && vite build --mode single",
+    "preview": "vite preview",
+    "verify": "node scripts/verify.mjs",
+    "brand": "node scripts/export-brand.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^1.89.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "geist": "^1.9.2",
+    "playwright-core": "^1.65.2",
+    "subset-font": "^2.10.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

@@ -1,0 +1,214 @@
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(32px, 4vw, 56px);
+  align-items: start;
+}
+
+.file {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.file + .file {
+  margin-top: 16px;
+}
+
+.fileIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-md);
+  background: var(--bg-strong);
+  color: var(--ink-2);
+}
+
+.fileName {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.fileKind {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.hint {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.invoice {
+  margin: 0;
+}
+
+.invoiceBtn {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg-soft);
+  cursor: zoom-in;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.invoiceBtn:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow);
+}
+
+.invoiceBtn img {
+  width: 100%;
+  height: auto;
+}
+
+.zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.caption {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.caption b {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.dialog {
+  width: min(960px, 94vw);
+  max-width: none;
+  max-height: 92dvh;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: var(--scrim);
+}
+
+.dialog[open] {
+  animation: pop 0.25s var(--ease);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.dialogInner {
+  display: flex;
+  flex-direction: column;
+  max-height: 92dvh;
+}
+
+.dialogHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 12px 12px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dialogTitle {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--ink-2);
+  transition: background-color 0.15s;
+}
+
+.close:hover {
+  background: var(--bg-strong);
+}
+
+.dialogBody {
+  overflow: auto;
+  padding: 16px;
+  background: var(--bg-soft);
+}
+
+.dialogBody img {
+  width: 100%;
+  max-width: 915px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.dialogFoot {
+  padding: 12px 24px 16px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 899px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 559px) {
+  .file {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .download {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .dialogHead {
+    padding-left: 16px;
+  }
+
+  .dialogFoot {
+    padding-inline: 16px;
+  }
+}

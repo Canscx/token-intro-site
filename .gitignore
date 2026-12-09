@@ -1,0 +1,13 @@
+node_modules
+dist
+dist-single
+.cache
+.verify
+*.log
+.DS_Store
+
+# 原始资料：含账号密码与公司内部文件，不进仓库
+文档或文件/
+
+# 字体源文件（约 17MB）：需要时由 pnpm fonts 自动下载
+scripts/fonts-src/*.ttf
