@@ -1,10 +1,15 @@
 import type { CSSProperties } from 'react'
-import { Code2, Coins, Server } from 'lucide-react'
+import { BadgeDollarSign, Layers, SlidersHorizontal } from 'lucide-react'
 import { useTypewriter } from '../hooks/useTypewriter'
+import { plans } from '../content/plans'
 import { site } from '../content/site'
 import s from './Hero.module.css'
 
-const revenueIcons = [Coins, Server, Code2]
+const versionIcons: Record<string, typeof Layers> = {
+  standard: BadgeDollarSign,
+  premium: Layers,
+  custom: SlidersHorizontal,
+}
 const delay = (ms: number) => ({ '--delay': `${ms}ms` }) as CSSProperties
 
 export function Hero() {
@@ -53,25 +58,25 @@ export function Hero() {
 
         <div className={`${s.visual} hero-enter`} style={delay(160)}>
           <div className={s.card}>
-            <p className={s.cardTitle}>{hero.revenueTitle}</p>
-            <ul className={s.revenues}>
-              {hero.revenues.map((revenue, index) => {
-                const Icon = revenueIcons[index] ?? Coins
+            <p className={s.cardTitle}>{hero.versionsTitle}</p>
+            <ul className={s.rows}>
+              {plans.versions.map((version) => {
+                const Icon = versionIcons[version.id] ?? Layers
                 return (
-                  <li key={revenue.name}>
+                  <li key={version.id}>
                     <span className="plate">
                       <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
                     </span>
                     <div>
-                      <p className={s.revName}>{revenue.name}</p>
-                      <p className={s.revDetail}>{revenue.detail}</p>
+                      <p className={s.rowName}>{version.name}</p>
+                      <p className={s.rowDetail}>{version.difference}</p>
                     </div>
                   </li>
                 )
               })}
             </ul>
           </div>
-          <div className={`${s.card} ${s.cardDark}`}>
+          <div className={s.card}>
             <p className={s.cardTitle}>{hero.cycleTitle}</p>
             <ol className={s.cycle}>
               {hero.cycle.map((step) => (

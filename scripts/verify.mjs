@@ -365,6 +365,13 @@ try {
     if (navText.includes(label)) report('导航仍显示已隐藏的板块：' + label)
   }
 
+  // ── 首屏卡片：三个版本一览 + 当月闭环，不再出现「三条收入路径」 ──
+  const heroText = await page.locator('#top').innerText()
+  if (heroText.includes('三条收入路径')) report('首屏不应再显示「三条收入路径」')
+  for (const word of ['三个版本', '当月闭环']) {
+    if (!heroText.includes(word)) report('首屏卡片缺少「' + word + '」')
+  }
+
   // ── 合作版本：三个版本，交付内容用一句话继承上一档，只列自己新增的，不出现费率 ──
   const plansText = await page.locator('#plans').innerText()
   if ((await page.locator('#plans-title').innerText()) !== 'Token 与 API 产品介绍') report('合作版本标题应为「Token 与 API 产品介绍」')

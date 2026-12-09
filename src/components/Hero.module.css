@@ -121,6 +121,7 @@
 
 .visual {
   display: grid;
+  gap: 24px;
 }
 
 .card {
@@ -136,11 +137,11 @@
   color: var(--ink-3);
 }
 
-.revenues {
+.rows {
   margin-top: 12px;
 }
 
-.revenues li {
+.rows li {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr);
   gap: 12px;
@@ -149,38 +150,23 @@
   border-top: 1px solid var(--line-soft);
 }
 
-.revenues li:first-child {
+.rows li:first-child {
   padding-top: 4px;
   border-top: 0;
 }
 
-.revName {
+.rowName {
   font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
   color: var(--ink);
 }
 
-.revDetail {
+.rowDetail {
   margin-top: 2px;
   font-size: 13px;
   line-height: 1.5;
   color: var(--ink-3);
-}
-
-.cardDark {
-  position: relative;
-  margin-top: -20px;
-  margin-left: 40px;
-  padding: 20px 24px 24px;
-  border: 0;
-  background: var(--band);
-  color: var(--band-ink);
-  box-shadow: var(--shadow);
-}
-
-.cardDark .cardTitle {
-  color: var(--band-ink-2);
 }
 
 .cycle {
@@ -197,7 +183,7 @@
   right: 16.666%;
   left: 16.666%;
   height: 1px;
-  background: var(--band-line);
+  background: var(--line);
 }
 
 .cycle li {
@@ -205,7 +191,7 @@
   font-size: 15px;
   font-weight: 600;
   text-align: center;
-  color: var(--band-ink);
+  color: var(--ink);
 }
 
 .cycle li::before {
@@ -218,17 +204,13 @@
   margin: 0 auto 10px;
   border: 2px solid var(--accent-bright);
   border-radius: 50%;
-  background: var(--band);
+  background: var(--bg);
 }
 
 @media (max-width: 899px) {
   .grid {
     grid-template-columns: 1fr;
     gap: 40px;
-  }
-
-  .cardDark {
-    margin-left: 24px;
   }
 }
 
@@ -239,9 +221,5 @@
 
   .ctas :global(.btn) {
     width: 100%;
-  }
-
-  .cardDark {
-    margin-left: 16px;
   }
 }

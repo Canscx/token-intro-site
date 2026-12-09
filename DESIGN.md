@@ -142,7 +142,7 @@ motion:
 - 正文行宽上限约 40 个汉字（`max-width: 40em`）。
 - 不使用全大写正文。
 
-**首屏**：H1 两行 → 一句说明 → 三个要点（每项前一个 `--accent-bright` 圆点，14px `--ink-3`）→ 两个按钮。H1 里的「Token」用 `--primary-text` 单色高亮，不做渐变。
+**首屏**：H1 两行 → 一句说明 → 三个要点（每项前一个 `--accent-bright` 圆点，14px `--ink-3`）→ 两个按钮。H1 里的「Token」用 `--primary-text` 单色高亮，不做渐变。右侧是两张同样的白底卡片：三个版本一览（内容取自 `plans.ts`）和当月闭环。
 
 ## 4. 品牌标记（Logo）与 Favicon
 

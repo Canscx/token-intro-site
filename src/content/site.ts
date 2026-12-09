@@ -18,12 +18,8 @@ export const site = {
     points: ['当月开票', '当月交付', '当月走款'],
     primary: { label: '查看合作版本', href: '#plans' },
     secondary: { label: '进入业务平台', href: '#platforms' },
-    revenueTitle: '三条收入路径',
-    revenues: [
-      { name: 'Token 分销收入', detail: '套餐销售｜按量计费｜持续复购' },
-      { name: 'MaaS 服务收入 + 自有 Token 溢价', detail: '私有化部署｜行业定制' },
-      { name: '批量软件项目收入', detail: '按项目收费' },
-    ],
+    // 首屏右侧第一张卡片：三个版本一览，内容取自 src/content/plans.ts
+    versionsTitle: '三个版本',
     cycleTitle: '当月闭环',
     cycle: ['开票', '交付', '走款'],
   },
