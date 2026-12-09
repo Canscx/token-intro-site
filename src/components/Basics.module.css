@@ -1,12 +1,13 @@
+/* 核心结论：浅蓝底，和下面的白卡拉开层次 */
 .conclusion {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px 40px;
+  gap: 12px 32px;
   align-items: center;
   padding: 20px 24px;
   border-radius: var(--r-lg);
-  background: var(--band);
-  color: var(--band-ink);
+  background: var(--primary-soft);
+  color: var(--ink);
 }
 
 .conclusionLabel {
@@ -16,17 +17,18 @@
   font-size: 16px;
   font-weight: 600;
   white-space: nowrap;
+  color: var(--primary-text);
 }
 
 .conclusionLabel svg {
   flex: none;
-  color: var(--accent-bright);
 }
 
 .conclusionBody {
   font-size: clamp(16px, 1.6vw, 20px);
   font-weight: 600;
   line-height: 1.5;
+  color: var(--ink);
 }
 
 .cards {
@@ -95,37 +97,51 @@
   color: var(--ink-2);
 }
 
+/* 底部链路：白底，六个概念做成药丸，箭头相连 */
 .chainBand {
   display: flex;
   align-items: center;
   gap: 16px;
   margin-top: 24px;
-  padding: 18px 24px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
   border-radius: var(--r-lg);
-  background: var(--band);
-  color: var(--band-ink);
+  background: var(--bg);
 }
 
 .chainBand svg {
   flex: none;
-  color: var(--accent-bright);
+  color: var(--primary-text);
 }
 
 .chain {
   display: flex;
   flex: 1;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: 8px 0;
-  font-size: 16px;
+  gap: 10px;
+  font-size: 15px;
   font-weight: 600;
+  color: var(--ink);
+}
+
+.chain li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .chain li + li::before {
   content: '→';
-  margin-inline: 14px;
   font-weight: 400;
-  color: var(--band-ink-2);
+  color: var(--line-strong);
+}
+
+.chain li span {
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  background: var(--bg-strong);
 }
 
 @media (max-width: 899px) {
@@ -143,6 +159,10 @@
 
   .chain {
     justify-content: flex-start;
+  }
+
+  .chainBand svg {
+    margin-top: 10px;
   }
 }
 

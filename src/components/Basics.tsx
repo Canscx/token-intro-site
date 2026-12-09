@@ -61,7 +61,9 @@ export function Basics() {
         <Route size={20} strokeWidth={1.75} aria-hidden="true" />
         <ol className={s.chain} aria-label="六个概念的关系">
           {basics.chain.map((name) => (
-            <li key={name}>{name}</li>
+            <li key={name}>
+              <span>{name}</span>
+            </li>
           ))}
         </ol>
       </div>
