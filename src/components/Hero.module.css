@@ -1,8 +1,12 @@
 .hero {
+  position: relative;
+  overflow: clip;
   padding-block: clamp(48px, 7vw, 88px) var(--section-y);
 }
 
 .grid {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: clamp(32px, 5vw, 64px);
@@ -139,40 +143,163 @@
   margin-top: 36px;
 }
 
+/* ── 右侧双卡片立体舞台 ── */
+
 .visual {
-  display: grid;
-  gap: 24px;
+  --px: 0;
+  --py: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  perspective: 1100px;
+}
+
+.slot {
+  position: relative;
+  transition: transform 0.45s var(--ease);
+}
+
+.slotPrimary {
+  width: 92%;
+  align-self: flex-start;
+  z-index: 1;
+  animation: deal-primary 0.72s var(--ease) 0.14s backwards;
+}
+
+.slotCycle {
+  width: 84%;
+  align-self: flex-end;
+  margin-top: -30px;
+  z-index: 2;
+  animation: deal-cycle 0.78s var(--ease) 0.28s backwards;
+}
+
+@keyframes deal-primary {
+  from {
+    opacity: 0;
+    transform: translate3d(-12px, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes deal-cycle {
+  from {
+    opacity: 0;
+    transform: translate3d(14px, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .card {
-  padding: 24px;
-  border: 1px solid var(--line);
   border-radius: var(--r-lg);
+}
+
+/* 后景白底主卡：底部多留呼吸空间，前景浮卡轻叠其右下边角时绝不遮挡内容 */
+.cardPrimary {
+  padding: 24px 20px 44px;
+  border: 1px solid color-mix(in srgb, var(--line) 88%, transparent);
   background: var(--bg);
+  box-shadow:
+    0 1px 2px rgba(11, 31, 58, 0.04),
+    0 14px 34px -16px rgba(11, 31, 58, 0.12);
+  transition:
+    box-shadow 0.35s var(--ease),
+    border-color 0.3s var(--ease);
+}
+
+:global([data-theme='dark']) .cardPrimary {
+  background: var(--bg-soft);
+  border-color: var(--line);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 16px 36px -14px rgba(0, 0, 0, 0.55);
+}
+
+/* 前景品牌深蓝浮卡：浅色与深色模式共用招牌深蓝材质，制造前后景深与材质反差 */
+.cardCycle {
+  padding: 22px 24px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: var(--band);
+  background-image: linear-gradient(145deg, #102a4e 0%, var(--band) 68%);
+  color: var(--band-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 20px 42px -14px rgba(8, 18, 38, 0.38);
+  transition:
+    box-shadow 0.35s var(--ease),
+    border-color 0.3s var(--ease);
+}
+
+:global([data-theme='dark']) .cardCycle {
+  border-color: rgba(110, 168, 255, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(110, 168, 255, 0.18),
+    0 22px 46px -12px rgba(0, 0, 0, 0.68);
+}
+
+/* 深蓝浮卡使用冷白/冰蓝聚光，与白底主卡的淡蓝聚光自然呼应 */
+.cardCycle::before {
+  background: radial-gradient(
+    380px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(110, 168, 255, 0.14),
+    rgba(22, 184, 196, 0.05) 45%,
+    transparent 72%
+  );
+}
+
+.cardCycle::after {
+  background: radial-gradient(
+    220px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(165, 214, 255, 0.62),
+    transparent 70%
+  );
 }
 
 .cardTitle {
+  padding-inline: 6px;
   font-size: 13px;
   font-weight: 600;
   color: var(--ink-3);
 }
 
 .rows {
-  margin-top: 12px;
+  margin-top: 10px;
 }
 
 .rows li {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
-  gap: 12px;
-  align-items: center;
-  padding-block: 14px;
   border-top: 1px solid var(--line-soft);
 }
 
 .rows li:first-child {
-  padding-top: 4px;
   border-top: 0;
+}
+
+.rowLink {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 16px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 8px;
+  margin-block: 2px;
+  border-radius: var(--r-md);
+  transition: background-color 0.22s var(--ease);
+}
+
+.rowPlate {
+  transition:
+    transform 0.28s var(--ease),
+    background-color 0.22s var(--ease),
+    color 0.22s var(--ease);
+}
+
+.rowText {
+  min-width: 0;
 }
 
 .rowName {
@@ -180,6 +307,7 @@
   font-weight: 600;
   line-height: 1.4;
   color: var(--ink);
+  transition: color 0.2s var(--ease);
 }
 
 .rowDetail {
@@ -189,48 +317,306 @@
   color: var(--ink-3);
 }
 
+.rowArrow {
+  color: var(--primary-text);
+  opacity: 0;
+  transform: translate(-4px, 4px);
+  transition:
+    opacity 0.22s var(--ease),
+    transform 0.26s var(--ease);
+}
+
+@media (hover: hover) {
+  .rowLink:hover {
+    background: var(--primary-soft);
+  }
+
+  .rowLink:hover .rowPlate {
+    background: var(--bg);
+    color: var(--primary-text);
+    transform: scale(1.08) rotate(-6deg);
+  }
+
+  :global([data-theme='dark']) .rowLink:hover .rowPlate {
+    background: var(--band-2);
+  }
+
+  .rowLink:hover .rowName {
+    color: var(--primary-text);
+  }
+
+  .rowLink:hover .rowArrow {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+.rowLink:focus-visible .rowArrow {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+/* ── 前景深蓝卡：当月闭环与流光脉冲 ── */
+
+.cycleHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.liveDot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-bright);
+}
+
+.cycleTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--band-ink-2);
+}
+
 .cycle {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  margin-top: 16px;
+  margin-top: 18px;
 }
 
-.cycle::before {
-  content: '';
+.cycleTrack {
   position: absolute;
   top: 7px;
   right: 16.666%;
   left: 16.666%;
-  height: 1px;
-  background: var(--line);
+  height: 2px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.16);
 }
 
-.cycle li {
+.cycleBeam {
+  display: block;
+  width: 44%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent 0%, #16b8c4 52%, #7cc4ff 82%, transparent 100%);
+  opacity: 0;
+}
+
+.cycleStep {
   position: relative;
-  font-size: 15px;
-  font-weight: 600;
-  text-align: center;
-  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-.cycle li::before {
-  content: '';
+.cycleNode {
   position: relative;
   z-index: 1;
   display: block;
   width: 15px;
   height: 15px;
-  margin: 0 auto 10px;
+  margin-bottom: 10px;
   border: 2px solid var(--accent-bright);
   border-radius: 50%;
-  background: var(--bg);
+  background: var(--band);
+  transition:
+    transform 0.25s var(--ease),
+    background-color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
 }
+
+.cycleName {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--band-ink);
+  transition: color 0.2s var(--ease);
+}
+
+/* ── PC 桌面端专属：空闲错相位轻呼吸 + 双层 3D 视差倾斜 + 悬停智能让位 + 闭环流光 ── */
+
+@media (min-width: 900px) {
+  :global([data-pointer-fx]) .floatPrimary {
+    animation: card-breathe-primary 5.8s ease-in-out 0.9s infinite;
+  }
+
+  :global([data-pointer-fx]) .floatCycle {
+    animation: card-breathe-cycle 6.4s ease-in-out -1.8s infinite;
+  }
+
+  /* 鼠标进入右侧卡组舞台时，呼吸动画温和暂停，将控制权完整交给 3D 视差倾斜 */
+  :global([data-pointer-fx]) .visual[data-engaging='true'] .floatPrimary,
+  :global([data-pointer-fx]) .visual[data-engaging='true'] .floatCycle {
+    animation-play-state: paused;
+  }
+
+  :global([data-pointer-fx]) .cardPrimary {
+    transform: rotateY(calc(var(--px) * 3.4deg)) rotateX(calc(var(--py) * -2.6deg))
+      translate3d(calc(var(--px) * 4px), calc(var(--py) * 3px), 0);
+    transform-style: preserve-3d;
+  }
+
+  :global([data-pointer-fx]) .cardCycle {
+    transform: rotateY(calc(var(--px) * 5.2deg)) rotateX(calc(var(--py) * -3.8deg))
+      translate3d(calc(var(--px) * 9px), calc(var(--py) * 6px), 16px);
+    transform-style: preserve-3d;
+  }
+
+  /* 悬停后景主卡时：主卡轻抬高亮并跃升至前，前景深蓝卡优雅向右下让位 */
+  :global([data-pointer-fx]) .visual[data-hover='primary'] .slotPrimary {
+    z-index: 3;
+    transform: translate3d(0, -4px, 0);
+  }
+
+  :global([data-pointer-fx]) .visual[data-hover='primary'] .cardPrimary {
+    border-color: color-mix(in srgb, var(--primary-text) 32%, var(--line));
+    box-shadow:
+      0 2px 6px rgba(11, 31, 58, 0.06),
+      0 22px 44px -16px rgba(11, 31, 58, 0.16);
+  }
+
+  :global([data-pointer-fx]) .visual[data-hover='primary'] .slotCycle {
+    transform: translate3d(4px, 16px, 0);
+  }
+
+  /* 悬停前景深蓝浮卡时：深蓝浮卡轻盈上浮，后景主卡微微沉退拉开景深 */
+  :global([data-pointer-fx]) .visual[data-hover='cycle'] .slotCycle {
+    transform: translate3d(-4px, -6px, 0);
+  }
+
+  :global([data-pointer-fx]) .visual[data-hover='cycle'] .cardCycle {
+    border-color: rgba(165, 214, 255, 0.34);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 26px 50px -12px rgba(8, 18, 38, 0.46);
+  }
+
+  :global([data-pointer-fx]) .visual[data-hover='cycle'] .slotPrimary {
+    transform: scale(0.986);
+  }
+
+  /* 当月闭环：呼吸青点 + 周期性青蓝流光 + 节点顺次轻闪点亮 */
+  :global([data-pointer-fx]) .liveDot::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1px solid var(--accent-bright);
+    animation: dot-pulse 2.8s var(--ease) infinite;
+  }
+
+  :global([data-pointer-fx]) .cycleBeam {
+    opacity: 1;
+    animation: beam-flow 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  :global([data-pointer-fx]) .cycleNode {
+    animation: node-glow 3.6s ease-out infinite;
+    animation-delay: calc(var(--idx, 0) * 0.52s);
+  }
+
+  :global([data-pointer-fx]) .cycleStep:hover .cycleNode {
+    transform: scale(1.24);
+    background: var(--accent-bright);
+    box-shadow: 0 0 0 6px rgba(22, 184, 196, 0.24);
+  }
+}
+
+@keyframes card-breathe-primary {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+@keyframes card-breathe-cycle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes dot-pulse {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.8);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+@keyframes beam-flow {
+  0% {
+    transform: translateX(-110%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  58% {
+    opacity: 1;
+  }
+  72%,
+  100% {
+    transform: translateX(245%);
+    opacity: 0;
+  }
+}
+
+@keyframes node-glow {
+  0%,
+  26%,
+  100% {
+    background: var(--band);
+    box-shadow: 0 0 0 0 rgba(22, 184, 196, 0);
+  }
+  10% {
+    background: var(--accent-bright);
+    box-shadow: 0 0 0 6px rgba(22, 184, 196, 0.24);
+  }
+}
+
+/* ── 平板竖屏与移动端：取消立体叠压与呼吸动效，退回清爽单列平铺 ── */
 
 @media (max-width: 899px) {
   .grid {
     grid-template-columns: 1fr;
     gap: 40px;
+  }
+
+  .visual {
+    gap: 20px;
+    perspective: none;
+  }
+
+  .slotPrimary,
+  .slotCycle {
+    width: 100%;
+    align-self: stretch;
+    margin-top: 0;
+    z-index: auto;
+  }
+
+  .cardPrimary {
+    padding: 24px 20px;
+    box-shadow: none;
+  }
+
+  .cardCycle {
+    padding: 22px 24px;
+    box-shadow: none;
   }
 }
 

@@ -1,0 +1,165 @@
+.backdrop {
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --spot-r: 295px;
+  --spot-a: 0;
+  --logo-alpha: 0.8;
+
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  contain: layout style paint;
+}
+
+:global([data-theme='dark']) .backdrop {
+  --logo-alpha: 0.86;
+}
+
+/* 光圈内的极淡科技蓝/青柔光晕 */
+.ambient {
+  position: absolute;
+  inset: 0;
+  opacity: var(--spot-a);
+  background:
+    radial-gradient(
+      calc(var(--spot-r) * 1.25) circle at var(--spot-x) var(--spot-y),
+      rgba(22, 104, 220, 0.055),
+      rgba(22, 184, 196, 0.025) 48%,
+      transparent 76%
+    );
+}
+
+:global([data-theme='dark']) .ambient {
+  background:
+    radial-gradient(
+      calc(var(--spot-r) * 1.25) circle at var(--spot-x) var(--spot-y),
+      rgba(110, 168, 255, 0.11),
+      rgba(60, 197, 208, 0.05) 48%,
+      transparent 76%
+    );
+}
+
+/* 极细腻的微点阵：只在光圈范围内浮现，增强精工图纸感 */
+.dotGrid {
+  position: absolute;
+  inset: 0;
+  opacity: calc(var(--spot-a) * 0.72);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--primary-text) 24%, transparent) 1px, transparent 1.1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(
+    calc(var(--spot-r) * 1.05) circle at var(--spot-x) var(--spot-y),
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.35) 56%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    calc(var(--spot-r) * 1.05) circle at var(--spot-x) var(--spot-y),
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.35) 56%,
+    transparent 100%
+  );
+}
+
+/* 9 家 AI 品牌矩阵：默认隐藏，仅在开场扫光或鼠标探照光圈内柔透显露 */
+.logoMask {
+  position: absolute;
+  inset: 0;
+  opacity: calc(var(--spot-a) * var(--logo-alpha));
+  -webkit-mask-image: radial-gradient(
+    var(--spot-r) circle at var(--spot-x) var(--spot-y),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.92) 48%,
+    rgba(0, 0, 0, 0.36) 76%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    var(--spot-r) circle at var(--spot-x) var(--spot-y),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.92) 48%,
+    rgba(0, 0, 0, 0.36) 76%,
+    transparent 100%
+  );
+}
+
+.backdrop[data-active='false'] .ambient,
+.backdrop[data-active='false'] .dotGrid,
+.backdrop[data-active='false'] .logoMask {
+  visibility: hidden;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding-block: clamp(24px, 4vw, 44px);
+}
+
+/* 奇偶行通过不对称内边距实现半格砖墙交错，绝不超出视口左右边界 */
+.row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: center;
+  padding-inline: 2% 8%;
+}
+
+.rowOffset {
+  padding-inline: 8% 2%;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 8px;
+  color: #162235;
+}
+
+:global([data-theme='dark']) .badge {
+  color: #edf2f8;
+}
+
+.iconBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.iconWordmark {
+  width: 42px;
+  height: 42px;
+}
+
+.icon {
+  width: 100%;
+  height: 100%;
+}
+
+.label {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  color: var(--ink-2);
+  opacity: 0.72;
+  white-space: nowrap;
+}
+
+/* 左侧大标题正后方的柔和缓冲层，削弱极端重叠时的视觉干扰，保留周边通透感 */
+.copyShield {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    360px 230px at 26% 44%,
+    color-mix(in srgb, var(--bg) 52%, transparent),
+    transparent 78%
+  );
+}

@@ -337,11 +337,13 @@ try {
     caret: document.querySelectorAll('[data-caret]').length,
     phase: document.querySelector('[data-typewriter]').getAttribute('data-phase'),
     pointerFx: document.documentElement.hasAttribute('data-pointer-fx'),
+    aiBackdrop: Boolean(document.querySelector('[data-ai-backdrop]')),
   }))
   if (calmState.text !== 'Token' || calmState.caret !== 0 || calmState.phase !== 'done') {
     report('减少动态效果时应直接显示完整单词且无光标：' + JSON.stringify(calmState))
   }
   if (calmState.pointerFx) report('减少动态效果时不应启用鼠标交互动效')
+  if (calmState.aiBackdrop) report('减少动态效果时不应挂载首屏 AI 背景阵图')
   await calm.close()
 
   // 预览图：打字中 + 完成后
@@ -394,6 +396,63 @@ try {
   const hop = await page.locator('[data-typewriter-live] span').first().evaluate((el) => getComputedStyle(el).animationName)
   if (hop === 'none') report('鼠标划过「Token」时字母没有动画')
   await page.locator('#hero-title').screenshot({ path: join(previewDir, 'hover-token.png') })
+
+  // 首屏 AI 探照灯背景与右侧立体堆叠卡片（仅 PC 桌面端）
+  const backdrop = page.locator('[data-ai-backdrop]')
+  if ((await backdrop.count()) !== 1) {
+    report('桌面端应挂载首屏 AI 背景阵图')
+  } else {
+    const heroBox = await page.locator('#top').boundingBox()
+    // 鼠标移入首屏留白区：光圈平滑亮起显露 AI Logo
+    await page.mouse.move(heroBox.x + heroBox.width * 0.48, heroBox.y + heroBox.height * 0.36)
+    await page.waitForTimeout(550)
+    const lit = await backdrop.evaluate((el) => ({
+      active: el.getAttribute('data-active'),
+      alpha: parseFloat(el.style.getPropertyValue('--spot-a') || '0'),
+    }))
+    if (lit.active !== 'true' || lit.alpha < 0.7) {
+      report('鼠标划过首屏时 AI 探照灯光圈未显露：' + JSON.stringify(lit))
+    }
+    await page.locator('#top').screenshot({ path: join(previewDir, 'hero-spotlight-light.png') })
+
+    // 鼠标移出首屏：光圈消散归白
+    await page.mouse.move(heroBox.x + 12, heroBox.y + heroBox.height + 60)
+    await page.waitForTimeout(750)
+    const faded = await backdrop.evaluate((el) => ({
+      active: el.getAttribute('data-active'),
+      alpha: parseFloat(el.style.getPropertyValue('--spot-a') || '0'),
+    }))
+    if (faded.active !== 'false' || faded.alpha > 0.02) {
+      report('鼠标移出首屏后 AI 探照灯光圈未回归纯白：' + JSON.stringify(faded))
+    }
+  }
+
+  // 右侧两张卡片立体错位叠放 + 文字不遮挡 + 悬停让位 + 锚点跳转
+  const primaryCard = page.locator('[data-stack-card="primary"]')
+  const cycleCard = page.locator('[data-stack-card="cycle"]')
+  const primaryBox = await primaryCard.boundingBox()
+  const cycleBox = await cycleCard.boundingBox()
+  const lastRowBox = await primaryCard.locator('li').last().boundingBox()
+  if (!(primaryBox.x < cycleBox.x - 10)) report('桌面端右侧两张卡片应呈左右错位排布')
+  if (!(cycleBox.y < primaryBox.y + primaryBox.height)) report('桌面端前景副卡应轻度叠压于主卡右下边角前方')
+  if (lastRowBox.y + lastRowBox.height > cycleBox.y - 4) report('前景副卡遮挡了主卡最后一行文案')
+
+  const premiumLinkBox = await primaryCard.locator('a[href="#plan-premium"]').boundingBox()
+  await page.mouse.move(premiumLinkBox.x + premiumLinkBox.width * 0.5, premiumLinkBox.y + premiumLinkBox.height * 0.5)
+  await page.waitForTimeout(450)
+  if ((await page.locator('[data-hero-stack]').getAttribute('data-hover')) !== 'primary') {
+    report('悬停主卡时未进入主卡聚焦与副卡让位态')
+  }
+  await page.locator('#top').screenshot({ path: join(previewDir, 'hero-stack-hover-primary.png') })
+
+  const cycleHoverBox = await cycleCard.boundingBox()
+  await page.mouse.move(cycleHoverBox.x + cycleHoverBox.width * 0.55, cycleHoverBox.y + cycleHoverBox.height * 0.5)
+  await page.waitForTimeout(450)
+  if ((await page.locator('[data-hero-stack]').getAttribute('data-hover')) !== 'cycle') {
+    report('悬停深蓝浮卡时未进入副卡聚焦态')
+  }
+  await page.locator('#top').screenshot({ path: join(previewDir, 'hero-stack-hover-cycle.png') })
+  if ((await page.locator('#plan-premium').count()) !== 1) report('缺少 #plan-premium 锚点目标')
 
   // 导航指示条：悬停时滑到该菜单项，移开后回到当前板块（页首没有当前板块时收起）
   const barUnder = (index) =>
@@ -480,6 +539,12 @@ try {
     report('触屏模拟没有改变 hover / pointer 媒体特性，无法验证手机端')
   } else {
     if (await touchPage.evaluate(hasPointerFx)) report('触屏设备不应启用鼠标交互动效')
+    if ((await touchPage.locator('[data-ai-backdrop]').count()) !== 0) report('手机触屏设备不应挂载首屏 AI 背景阵图')
+    const mPrimary = await touchPage.locator('[data-stack-card="primary"]').boundingBox()
+    const mCycle = await touchPage.locator('[data-stack-card="cycle"]').boundingBox()
+    if (Math.abs(mPrimary.width - mCycle.width) > 2 || mCycle.y < mPrimary.y + mPrimary.height + 8) {
+      report('手机端首屏两张卡片应等宽单列平铺且无重叠')
+    }
     const platformCard = touchPage.locator('#platforms [data-glow]').first()
     await platformCard.tap()
     const lifted = await platformCard.evaluate((el) => getComputedStyle(el).transform)
@@ -585,9 +650,15 @@ try {
     }
   }
 
-  // 主题切换与记忆
+  // 主题切换与记忆（回滚至顶部，顺便截一张深色模式下的首屏探照灯与立体卡片预览图）
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.waitForTimeout(150)
   await page.getByRole('button', { name: '切换到深色模式' }).click()
   if ((await page.getAttribute('html', 'data-theme')) !== 'dark') report('主题切换后未变为深色')
+  const darkHeroBox = await page.locator('#top').boundingBox()
+  await page.mouse.move(darkHeroBox.x + darkHeroBox.width * 0.45, darkHeroBox.y + darkHeroBox.height * 0.42)
+  await page.waitForTimeout(600)
+  await page.locator('#top').screenshot({ path: join(previewDir, 'hero-spotlight-dark.png') })
   await page.reload({ waitUntil: 'load' })
   if ((await page.getAttribute('html', 'data-theme')) !== 'dark') report('刷新后主题未保持')
   await page.getByRole('button', { name: '切换到浅色模式' }).click()

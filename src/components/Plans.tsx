@@ -16,6 +16,7 @@ export function Plans() {
           return (
             <article
               key={version.id}
+              id={`plan-${version.id}`}
               className={`${s.version} ${s[version.id]} glow`}
               data-version={version.id}
               data-glow
