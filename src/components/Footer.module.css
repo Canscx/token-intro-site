@@ -42,7 +42,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
+  border-radius: 50%;
   will-change: transform;
 }
 
@@ -50,16 +50,16 @@
 .spinner::after {
   content: '';
   position: absolute;
-  inset: -4px;
-  border-radius: 12px;
+  inset: -6px;
+  border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(22, 184, 196, 0.34) 0%,
+    rgba(22, 184, 196, 0.36) 0%,
     rgba(22, 104, 220, 0.26) 52%,
     transparent 76%
   );
   opacity: var(--spin-glow);
-  filter: blur(4px);
+  filter: blur(5px);
   pointer-events: none;
   z-index: -1;
 }

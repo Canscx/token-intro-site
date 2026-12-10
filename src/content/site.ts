@@ -50,6 +50,8 @@ export const site = {
     title: '携手推进数字化业务建设',
     body: ['以 AI 与软件技术为基础', '助力企业构建可持续的数字化业务能力'],
     highlights: ['AI', '可持续'],
+    // 手机窄屏语义断点：避免把「的」孤立劈到下一行开头，自然排成三行对称韵律
+    mobileBreakBefore: '可持续',
   },
   footer: {
     links: [

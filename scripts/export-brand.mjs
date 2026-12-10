@@ -17,11 +17,12 @@ const svg = readFileSync(master, 'utf8')
 copyFileSync(master, join(publicDir, 'favicon.svg'))
 copyFileSync(master, join(brandDir, 'logo-mark.svg'))
 
-// 白色版：方块改白、T 改蓝、节点不变
+// 白色反白版（用于深色幻灯片或单色印制场景）：顶部纯白横翼 + 柔透白主干
 const white = svg
-  .replace('fill="#1668DC"', 'fill="#FFFFFF"')
-  .replace('stroke="#FFFFFF"', 'stroke="#1668DC"')
-  .replace('fill="#1668DC"', 'fill="#FFFFFF"')
+  .replace(/<defs>[\s\S]*?<\/defs>\s*/, '')
+  .replace('fill="url(#token-brand-top)"', 'fill="#FFFFFF"')
+  .replace('fill="url(#token-brand-stem)"', 'fill="#FFFFFF" fill-opacity="0.86"')
+  .replace('fill="#0A337A" fill-opacity="0.16"', 'fill="#0B1F3A" fill-opacity="0.12"')
 writeFileSync(join(brandDir, 'logo-mark-white.svg'), white)
 
 const fontData = (name) => {
@@ -39,8 +40,11 @@ const fontStack = "'Geist', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI',
 const mark = (size, inner = svg) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}" fill="none">${inner.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')}</svg>`
 
-// 180×180 主屏图标：去掉圆角，铺满蓝色（iOS 自己裁圆角）
-const fullBleed = mark(180).replace('<rect width="64" height="64" rx="16" fill="#1668DC"/>', '<rect width="64" height="64" fill="#1668DC"/>')
+// 180×180 主屏图标：清爽冰白微蓝底 + 居中无框流光 T（iOS 自己裁圆角）
+const appleIcon = `
+  <div id="shot" style="width:180px;height:180px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#ffffff 0%,#edf4ff 100%)">
+    ${mark(126)}
+  </div>`
 
 const lockup = (name, bg) => `
   <div id="shot" style="display:inline-flex;align-items:center;gap:24px;padding:24px;background:${bg};font-family:${fontStack}">
@@ -96,7 +100,7 @@ try {
 
   const favicon = await shot(`<div id="shot" style="width:32px;height:32px">${mark(32)}</div>`, 32, 32, true)
   writeFileSync(join(publicDir, 'favicon.ico'), pngToIco(favicon, 32))
-  writeFileSync(join(publicDir, 'apple-touch-icon.png'), await shot(`<div id="shot" style="width:180px;height:180px">${fullBleed}</div>`, 180, 180, false))
+  writeFileSync(join(publicDir, 'apple-touch-icon.png'), await shot(appleIcon, 180, 180, false))
   writeFileSync(join(brandDir, 'logo-mark-512.png'), await shot(`<div id="shot" style="width:512px;height:512px">${mark(512)}</div>`, 512, 512, true))
 
   for (const [file, html] of [

@@ -1,6 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="算力 Token">
-  <rect width="64" height="64" rx="16" fill="#1668DC"/>
-  <path d="M16 21H48M32 21V44" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
-  <circle cx="32" cy="21" r="7.6" fill="#1668DC"/>
-  <circle cx="32" cy="21" r="5.2" fill="#16B8C4"/>
+  <defs>
+    <linearGradient id="token-brand-top" x1="10" y1="10" x2="55" y2="23" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3DF"/>
+      <stop offset="50%" stop-color="#2285FA"/>
+      <stop offset="100%" stop-color="#1668DC"/>
+    </linearGradient>
+    <linearGradient id="token-brand-stem" x1="25" y1="25" x2="39" y2="57" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3590FF"/>
+      <stop offset="100%" stop-color="#155FD0"/>
+    </linearGradient>
+  </defs>
+  <path d="M10.5 14C10.5 11.2386 12.7386 9 15.5 9H52.5C54.9 9 56.5 11.4 55.5 13.6L52.6 19.8C51.9 21.2 50.5 22 49 22H14.5C12.2909 22 10.5 20.2091 10.5 18V14Z" fill="url(#token-brand-top)"/>
+  <path d="M25.5 26.5H38.5V51.2C38.5 53.6 36.7 55.6 34.3 55.9L29.1 56.6C27.1 56.8 25.5 55.2 25.5 53.2V26.5Z" fill="url(#token-brand-stem)"/>
+  <path d="M25.5 26.5H38.5V31.5L25.5 34.2V26.5Z" fill="#0A337A" fill-opacity="0.16"/>
 </svg>

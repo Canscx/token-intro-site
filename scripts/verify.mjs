@@ -415,6 +415,33 @@ try {
   if ((await page.locator('header').first().innerText()).includes('平台入口')) report('导航栏不应再显示「平台入口」按钮')
   if ((await page.locator('#top [data-hero-points] li').count()) !== 3) report('首屏应保留 3 枚要点胶囊')
 
+  // 首屏三枚要点胶囊与右侧「当月闭环」浮卡双向联动（仅 PC 桌面端）
+  const heroPill2 = page.locator('#top [data-hero-points] li').nth(1)
+  const heroCycleStep2 = page.locator('#top [data-stack-card="cycle"] ol li').nth(1)
+  const heroPill1 = page.locator('#top [data-hero-points] li').nth(0)
+  const heroCycleStep1 = page.locator('#top [data-stack-card="cycle"] ol li').nth(0)
+  await heroPill2.hover()
+  await page.waitForTimeout(220)
+  const linkedFromPill = await page.evaluate(() => ({
+    pillActive: document.querySelectorAll('#top [data-hero-points] li')[1]?.getAttribute('data-active'),
+    stepActive: document.querySelectorAll('#top [data-stack-card="cycle"] ol li')[1]?.getAttribute('data-active'),
+    stageLinked: document.querySelector('[data-hero-stack]')?.getAttribute('data-linked-cycle'),
+  }))
+  if (linkedFromPill.pillActive !== 'true' || linkedFromPill.stepActive !== 'true' || linkedFromPill.stageLinked !== 'true') {
+    report('悬停首屏胶囊时未联动点亮右侧「当月闭环」对应节点：' + JSON.stringify(linkedFromPill))
+  }
+  const step1Box = await heroCycleStep1.boundingBox()
+  await page.mouse.move(step1Box.x + step1Box.width / 2, step1Box.y + step1Box.height / 2)
+  await page.waitForTimeout(220)
+  if ((await heroPill1.getAttribute('data-active')) !== 'true') {
+    report('悬停右侧「当月闭环」节点时未反向联动点亮左栏对应胶囊')
+  }
+  await page.mouse.move(4, 300)
+  await page.waitForTimeout(220)
+  if ((await page.locator('#top [data-hero-points] li[data-active="true"]').count()) !== 0) {
+    report('鼠标移开后首屏胶囊联动高亮未清除')
+  }
+
   const planBtn = page.locator('#plans button.btn').first()
   await planBtn.scrollIntoViewIfNeeded()
   const planBtnBox = await planBtn.boundingBox()
@@ -648,6 +675,10 @@ try {
     await touchPage.waitForTimeout(120)
     await mTodo.tap()
     if ((await touchPage.locator('[data-todo-pop="uncheck"]').count()) < 1) report('手机端取消勾选准入门槛 Todo 未触发 AI 图标彩蛋')
+    // 手机端压轴结语截屏检查语义三行居中效果
+    await touchPage.locator('#closing').scrollIntoViewIfNeeded()
+    await touchPage.waitForTimeout(550)
+    await touchPage.locator('#closing').screenshot({ path: join(previewDir, 'closing-mobile-light.png') })
     const mOverflow = await touchPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
     if (mOverflow) report('手机端触发 Todo 彩蛋时导致页面横向溢出')
     await touchPage.waitForTimeout(900)

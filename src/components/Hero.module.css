@@ -143,6 +143,8 @@
 }
 
 .points li {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -155,14 +157,99 @@
   font-weight: 500;
   line-height: 1;
   color: var(--ink);
+  user-select: none;
+  transition:
+    transform 0.24s var(--ease),
+    border-color 0.24s var(--ease),
+    background-color 0.24s var(--ease),
+    color 0.22s var(--ease),
+    box-shadow 0.28s var(--ease);
 }
 
-.points li::before {
+.points li::after {
   content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.56) 50%, transparent 78%);
+  transform: translateX(-140%);
+  pointer-events: none;
+}
+
+:global([data-theme='dark']) .points li::after {
+  background: linear-gradient(110deg, transparent 22%, rgba(165, 214, 255, 0.16) 50%, transparent 78%);
+}
+
+.pointDot {
+  position: relative;
+  flex: none;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--accent-bright);
+  transition: transform 0.26s var(--ease);
+}
+
+.pointDot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-bright);
+  opacity: 0;
+  transform: scale(0.5);
+  pointer-events: none;
+}
+
+.points li:active {
+  transform: scale(0.96);
+}
+
+:global([data-pointer-fx]) .points li {
+  cursor: default;
+}
+
+:global([data-pointer-fx]) .points li[data-active='true'] {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--primary-text) 42%, var(--line));
+  background: color-mix(in srgb, var(--primary-soft) 72%, var(--bg));
+  color: var(--primary-text);
+  box-shadow: 0 8px 20px -10px rgba(22, 104, 220, 0.3);
+}
+
+:global([data-theme='dark'][data-pointer-fx]) .points li[data-active='true'] {
+  box-shadow: 0 8px 22px -10px rgba(77, 148, 255, 0.42);
+}
+
+:global([data-pointer-fx]) .points li[data-active='true']::after {
+  animation: pill-sheen 0.65s var(--ease) forwards;
+}
+
+:global([data-pointer-fx]) .points li[data-active='true'] .pointDot {
+  transform: scale(1.22);
+}
+
+:global([data-pointer-fx]) .points li[data-active='true'] .pointDot::after {
+  animation: pill-ripple 0.72s var(--ease) forwards;
+}
+
+@keyframes pill-sheen {
+  from {
+    transform: translateX(-140%);
+  }
+  to {
+    transform: translateX(140%);
+  }
+}
+
+@keyframes pill-ripple {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
 }
 
 /* ── 右侧全白三卡斜对角微倾立体舞台 ── */
@@ -701,13 +788,28 @@
     animation-name: node-glow-dark;
   }
 
-  :global([data-pointer-fx]) .cycleStep:hover .cycleNode {
-    transform: scale(1.24);
-    background: var(--accent-bright);
-    box-shadow: 0 0 0 6px rgba(22, 184, 196, 0.22);
+  /* 悬停左栏三枚要点胶囊时，左下「当月闭环」浮卡同步轻提亮并摆正呼应 */
+  :global([data-pointer-fx]) .visual[data-linked-cycle='true'] .slotCycle {
+    transform: translate3d(0, -3px, 0) rotate(-0.3deg);
   }
 
-  :global([data-pointer-fx]) .cycleStep:hover .cycleName {
+  :global([data-pointer-fx]) .visual[data-linked-cycle='true'] .cardCycle {
+    border-color: color-mix(in srgb, var(--primary-text) 34%, var(--line));
+    box-shadow:
+      inset 0 1px 0 var(--card-rim),
+      0 6px 16px -2px rgba(11, 31, 58, 0.08),
+      0 22px 44px -12px rgba(22, 104, 220, 0.18);
+  }
+
+  :global([data-pointer-fx]) .cycleStep:hover .cycleNode,
+  :global([data-pointer-fx]) .cycleStep[data-active='true'] .cycleNode {
+    transform: scale(1.28);
+    background: var(--accent-bright);
+    box-shadow: 0 0 0 6px rgba(22, 184, 196, 0.24);
+  }
+
+  :global([data-pointer-fx]) .cycleStep:hover .cycleName,
+  :global([data-pointer-fx]) .cycleStep[data-active='true'] .cycleName {
     color: var(--primary-text);
   }
 }

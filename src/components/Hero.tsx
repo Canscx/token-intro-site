@@ -32,6 +32,7 @@ export function Hero() {
   const heroRef = useRef<HTMLElement>(null)
   const visualRef = useRef<HTMLDivElement>(null)
   const [hoveredCard, setHoveredCard] = useState<StackCardKey | null>(null)
+  const [activeStep, setActiveStep] = useState<number | null>(null)
   const [sweepTrigger, setSweepTrigger] = useState(0)
   const [canSweep, setCanSweep] = useState(false)
 
@@ -136,6 +137,16 @@ export function Hero() {
     setHoveredCard((current) => (current === card ? null : current))
   }
 
+  const onStepEnter = (index: number) => (event: ReactPointerEvent) => {
+    if (event.pointerType !== 'mouse') return
+    setActiveStep(index)
+  }
+
+  const onStepLeave = (index: number) => (event: ReactPointerEvent) => {
+    if (event.pointerType !== 'mouse') return
+    setActiveStep((current) => (current === index ? null : current))
+  }
+
   const onModelsClick = () => {
     if (canSweep) {
       setSweepTrigger((count) => count + 1)
@@ -187,13 +198,27 @@ export function Hero() {
             {hero.lead}
           </p>
           <ul className={`${s.points} hero-enter`} style={delay(180)} data-hero-points>
-            {hero.points.map((point) => (
-              <li key={point}>{point}</li>
+            {hero.points.map((point, index) => (
+              <li
+                key={point}
+                data-active={activeStep === index ? 'true' : undefined}
+                onPointerEnter={onStepEnter(index)}
+                onPointerLeave={onStepLeave(index)}
+              >
+                <span className={s.pointDot} aria-hidden="true" />
+                <span>{point}</span>
+              </li>
             ))}
           </ul>
         </div>
 
-        <div ref={visualRef} className={s.visual} data-hero-stack data-hover={hoveredCard ?? undefined}>
+        <div
+          ref={visualRef}
+          className={s.visual}
+          data-hero-stack
+          data-hover={hoveredCard ?? undefined}
+          data-linked-cycle={activeStep !== null && hoveredCard !== 'cycle' ? 'true' : undefined}
+        >
           {/* 前景右上微倾白卡：多模型聚合（悬停舒展图标，桌面端点击重播首屏柔光扫屏彩蛋） */}
           <div
             className={`${s.slot} ${s.slotModels}`}
@@ -290,7 +315,14 @@ export function Hero() {
                       <span className={s.cycleBeam} />
                     </span>
                     {hero.cycle.map((step, index) => (
-                      <li key={step} className={s.cycleStep} style={{ '--idx': index } as CSSProperties}>
+                      <li
+                        key={step}
+                        className={s.cycleStep}
+                        data-active={activeStep === index ? 'true' : undefined}
+                        style={{ '--idx': index } as CSSProperties}
+                        onPointerEnter={onStepEnter(index)}
+                        onPointerLeave={onStepLeave(index)}
+                      >
                         <span className={s.cycleNode} aria-hidden="true" />
                         <span className={s.cycleName}>{step}</span>
                       </li>

@@ -57,8 +57,9 @@ export function Closing() {
             let charSeq = 0
             return (
               <span key={line} className={s.line} aria-hidden="true">
-                {segments.flatMap((segment) =>
-                  Array.from(segment.text).map((char) => {
+                {segments.flatMap((segment) => {
+                  const needsBreak = Boolean(closing.mobileBreakBefore && segment.text === closing.mobileBreakBefore)
+                  const chars = Array.from(segment.text).map((char) => {
                     const key = charSeq++
                     if (char === ' ') {
                       return (
@@ -75,8 +76,9 @@ export function Closing() {
                         {char}
                       </span>
                     )
-                  }),
-                )}
+                  })
+                  return needsBreak ? [<br key={`br-${charSeq}`} className={s.mobileBreak} />, ...chars] : chars
+                })}
               </span>
             )
           })}
