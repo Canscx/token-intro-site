@@ -336,10 +336,12 @@ try {
     text: document.querySelector('[data-typewriter-live]').textContent,
     caret: document.querySelectorAll('[data-caret]').length,
     phase: document.querySelector('[data-typewriter]').getAttribute('data-phase'),
+    pointerFx: document.documentElement.hasAttribute('data-pointer-fx'),
   }))
   if (calmState.text !== 'Token' || calmState.caret !== 0 || calmState.phase !== 'done') {
     report('减少动态效果时应直接显示完整单词且无光标：' + JSON.stringify(calmState))
   }
+  if (calmState.pointerFx) report('减少动态效果时不应启用鼠标交互动效')
   await calm.close()
 
   // 预览图：打字中 + 完成后
@@ -368,6 +370,126 @@ try {
   )
   await shotPage.locator('#hero-title').screenshot({ path: join(previewDir, 'type-done.png') })
   await shotPage.close()
+
+  // ── 鼠标交互动效：只在有鼠标的设备上启用 ──
+  const hasFinePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  const hasPointerFx = () => document.documentElement.hasAttribute('data-pointer-fx')
+  if (!(await page.evaluate(hasFinePointer))) report('桌面环境应报告 (hover: hover) and (pointer: fine)')
+  if (!(await page.evaluate(hasPointerFx))) report('桌面环境应启用鼠标交互动效（html[data-pointer-fx]）')
+
+  // 按钮磁吸：鼠标靠近时偏移，移开回弹
+  const cta = page.locator('#top a.btn-primary')
+  const ctaBox = await cta.boundingBox()
+  await page.mouse.move(ctaBox.x + ctaBox.width * 0.85, ctaBox.y + ctaBox.height / 2)
+  await page.waitForTimeout(350)
+  const pulled = await cta.evaluate((el) => el.style.transform)
+  if (!pulled.startsWith('translate(')) report('鼠标靠近主按钮时没有磁吸位移：' + pulled)
+  await page.mouse.move(4, 300)
+  await page.waitForTimeout(350)
+  if (await cta.evaluate((el) => el.style.transform)) report('鼠标移开后主按钮没有回弹')
+
+  // 首屏「Token」：鼠标划过时字母轻跳
+  await page.locator('[data-typewriter]').hover()
+  await page.waitForTimeout(150)
+  const hop = await page.locator('[data-typewriter-live] span').first().evaluate((el) => getComputedStyle(el).animationName)
+  if (hop === 'none') report('鼠标划过「Token」时字母没有动画')
+  await page.locator('#hero-title').screenshot({ path: join(previewDir, 'hover-token.png') })
+
+  // 导航指示条：悬停时滑到该菜单项，移开后回到当前板块（页首没有当前板块时收起）
+  const barUnder = (index) =>
+    page.evaluate((i) => {
+      const link = document.querySelectorAll('header nav a')[i]
+      const bar = document.querySelector('header nav > span')
+      const rect = bar.getBoundingClientRect()
+      return {
+        shown: bar.getAttribute('data-shown'),
+        left: Math.round(rect.left),
+        width: Math.round(rect.width),
+        wantLeft: Math.round(link.getBoundingClientRect().left + 12),
+        wantWidth: Math.round(link.getBoundingClientRect().width - 24),
+      }
+    }, index)
+  await page.locator('header nav a').nth(1).hover()
+  await page.waitForTimeout(450)
+  const bar = await barUnder(1)
+  if (bar.shown !== 'true' || Math.abs(bar.left - bar.wantLeft) > 1 || Math.abs(bar.width - bar.wantWidth) > 1) {
+    report('导航指示条没有停在悬停的菜单项下：' + JSON.stringify(bar))
+  }
+  await page.locator('header').first().screenshot({ path: join(previewDir, 'hover-nav.png') })
+  await page.mouse.move(4, 300)
+  await page.waitForTimeout(450)
+  const current = await page.locator('header nav a[aria-current="true"]').count()
+  if ((await page.locator('header nav > span').getAttribute('data-shown')) !== (current ? 'true' : 'false')) {
+    report('鼠标移开后导航指示条没有回到当前板块')
+  }
+
+  // 链路药丸与概念卡联动
+  const only = (flags, index) => flags.every((flag, i) => flag === (i === index))
+  const activeFlags = () =>
+    page.evaluate(() => ({
+      cards: [...document.querySelectorAll('#basics ul > li')].map((li) => li.hasAttribute('data-active')),
+      pills: [...document.querySelectorAll('#basics ol > li')].map((li) => li.hasAttribute('data-active')),
+    }))
+  await page.locator('#basics ol > li').nth(1).hover()
+  await page.waitForTimeout(350)
+  const byPill = await activeFlags()
+  if (!only(byPill.cards, 1) || !only(byPill.pills, 1)) report('悬停第 2 个药丸时应只有第 2 张概念卡高亮：' + JSON.stringify(byPill))
+  await page.locator('#basics ul > li').first().hover()
+  await page.waitForTimeout(350)
+  const byCard = await activeFlags()
+  if (!only(byCard.cards, 0) || !only(byCard.pills, 0)) report('悬停第 1 张概念卡时应只有第 1 个药丸高亮：' + JSON.stringify(byCard))
+
+  // 卡片聚光：鼠标所在位置写入坐标，表面与边框光晕出现；卡片尺寸不变
+  const card = page.locator('#basics ul > li').first()
+  const cardSize = await card.boundingBox()
+  const glow = await card.evaluate((el) => ({
+    mx: el.style.getPropertyValue('--mx'),
+    my: el.style.getPropertyValue('--my'),
+    surface: getComputedStyle(el, '::before').opacity,
+    border: getComputedStyle(el, '::after').opacity,
+  }))
+  if (!glow.mx || !glow.my || glow.surface !== '1' || glow.border !== '1') report('悬停概念卡时没有出现聚光：' + JSON.stringify(glow))
+  const cardSizeAfter = await card.boundingBox()
+  if (Math.abs(cardSize.width - cardSizeAfter.width) > 1 || Math.abs(cardSize.height - cardSizeAfter.height) > 1) {
+    report('悬停改变了概念卡尺寸')
+  }
+  await page.locator('#basics').screenshot({ path: join(previewDir, 'hover-basics.png') })
+  await page.mouse.move(4, 300)
+  await page.waitForTimeout(350)
+  const linked = await activeFlags()
+  if (linked.cards.some(Boolean) || linked.pills.some(Boolean)) report('鼠标移开后链路联动高亮没有清除')
+  if ((await card.evaluate((el) => getComputedStyle(el, '::before').opacity)) !== '0') report('鼠标移开后聚光没有消失')
+
+  // 合作流程：悬停某一步，蓝线缩回到该步
+  const step = page.locator('#process ol > li').nth(2)
+  await step.hover()
+  await page.waitForTimeout(500)
+  const dim = await step.evaluate((el) => getComputedStyle(el, '::after').transform)
+  if (dim !== 'matrix(1, 0, 0, 1, 0, 0)') report('悬停流程第 3 步时进度线没有缩回到该步：' + dim)
+  await page.locator('#process ol').screenshot({ path: join(previewDir, 'hover-process.png') })
+  await page.mouse.move(4, 300)
+  await page.waitForTimeout(500)
+  const dimGone = await step.evaluate((el) => getComputedStyle(el, '::after').transform)
+  if (dimGone !== 'matrix(0, 0, 0, 1, 0, 0)') report('鼠标移开后流程进度线没有恢复：' + dimGone)
+
+  // 触屏设备：不启用鼠标交互动效，点按后不残留悬停态
+  const touch = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true })
+  const touchPage = await touch.newPage()
+  await touchPage.goto(baseUrl, { waitUntil: 'load' })
+  if (await touchPage.evaluate(hasFinePointer)) {
+    report('触屏模拟没有改变 hover / pointer 媒体特性，无法验证手机端')
+  } else {
+    if (await touchPage.evaluate(hasPointerFx)) report('触屏设备不应启用鼠标交互动效')
+    const platformCard = touchPage.locator('#platforms [data-glow]').first()
+    await platformCard.tap()
+    const lifted = await platformCard.evaluate((el) => getComputedStyle(el).transform)
+    if (lifted !== 'none') report('触屏点按后平台卡残留悬停位移：' + lifted)
+    const touchCard = touchPage.locator('#basics [data-glow]').first()
+    await touchCard.tap()
+    if (await touchPage.locator('#basics [data-active]').count()) report('触屏点按后不应出现链路联动高亮')
+    if ((await touchCard.evaluate((el) => getComputedStyle(el, '::before').opacity)) !== '0') report('触屏点按后不应出现聚光')
+  }
+  await touch.close()
 
   // ── 导航栏品牌区：只有标记 +「算力 Token」 ──
   if ((await page.locator('header').first().innerText()).includes('贸易增量服务')) report('导航栏仍显示副名「贸易增量服务」')

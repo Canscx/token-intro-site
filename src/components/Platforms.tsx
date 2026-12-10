@@ -24,7 +24,8 @@ export function Platforms() {
           return (
             <a
               key={platform.id}
-              className={s.card}
+              className={`${s.card} glow`}
+              data-glow
               href={platform.url}
               target="_blank"
               rel="noopener noreferrer"

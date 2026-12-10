@@ -47,6 +47,7 @@
   padding-block: 14px;
   border-bottom: 1px solid var(--line-soft);
   cursor: pointer;
+  transition: background-color 0.15s;
 }
 
 .input {
@@ -93,6 +94,7 @@
   font-weight: 500;
   line-height: 25px;
   color: var(--ink-3);
+  transition: color 0.15s;
 }
 
 .itemText {
@@ -107,6 +109,19 @@
   text-decoration-color: var(--line-strong);
 }
 
+/* 鼠标交互（仅 PC）：悬停的行高亮，序号与复选框边框变蓝 */
+[data-pointer-fx] .item:hover {
+  background: var(--bg-strong);
+}
+
+[data-pointer-fx] .item:hover .itemNo {
+  color: var(--primary-text);
+}
+
+[data-pointer-fx] .item:hover .box {
+  border-color: var(--primary);
+}
+
 .hint {
   margin-top: 16px;
   font-size: 14px;
@@ -117,8 +132,10 @@
   color: var(--primary-text);
 }
 
-.hint a:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .hint a:hover {
+    text-decoration: underline;
+  }
 }
 
 .banks {

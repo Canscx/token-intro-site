@@ -14,10 +14,12 @@ import { Requirements } from './components/Requirements'
 import { Resources } from './components/Resources'
 import { site } from './content/site'
 import { ThemeProvider } from './hooks/useTheme'
+import { usePointerFx } from './hooks/usePointerFx'
 import { useReveal } from './hooks/useReveal'
 
 export function App() {
   useReveal()
+  usePointerFx()
   const { sections } = site
 
   return (

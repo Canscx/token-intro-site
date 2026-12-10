@@ -49,6 +49,28 @@
   width: 0.11em;
 }
 
+/* 字母：鼠标划过「Token」时依次轻跳一下。
+   用相对定位的 top 上移，字母保持行内，字距与占位层一致，标题宽度不变 */
+.letter {
+  position: relative;
+}
+
+[data-pointer-fx] .type:hover .letter {
+  animation: letter-hop 0.55s var(--ease) both;
+  animation-delay: calc(var(--i) * 45ms);
+}
+
+@keyframes letter-hop {
+  0%,
+  100% {
+    top: 0;
+  }
+
+  35% {
+    top: -0.09em;
+  }
+}
+
 /* 光标：打字时常亮，打完闪两下后消失（闪多久、闪几下由内联样式给） */
 .caret {
   display: inline-block;

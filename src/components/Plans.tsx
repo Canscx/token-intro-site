@@ -16,8 +16,9 @@ export function Plans() {
           return (
             <article
               key={version.id}
-              className={`${s.version} ${s[version.id]}`}
+              className={`${s.version} ${s[version.id]} glow`}
               data-version={version.id}
+              data-glow
               data-reveal
               style={{ '--delay': `${index * 90}ms` } as React.CSSProperties}
             >

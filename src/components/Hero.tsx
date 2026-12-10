@@ -29,7 +29,11 @@ export function Hero() {
                   {hero.title.accent}
                 </span>
                 <span className={s.typeLive} aria-hidden="true" data-typewriter-live>
-                  {text}
+                  {text.split('').map((char, index) => (
+                    <span key={index} className={s.letter} style={{ '--i': index } as CSSProperties}>
+                      {char}
+                    </span>
+                  ))}
                   {showCaret ? <i className={s.caret} data-caret={phase} style={caretStyle} aria-hidden="true" /> : null}
                 </span>
               </em>
@@ -47,17 +51,17 @@ export function Hero() {
             ))}
           </ul>
           <div className={`${s.ctas} hero-enter`} style={delay(240)}>
-            <a href={hero.primary.href} className="btn btn-primary">
+            <a href={hero.primary.href} className="btn btn-primary" data-magnet>
               {hero.primary.label}
             </a>
-            <a href={hero.secondary.href} className="btn btn-secondary">
+            <a href={hero.secondary.href} className="btn btn-secondary" data-magnet>
               {hero.secondary.label}
             </a>
           </div>
         </div>
 
         <div className={`${s.visual} hero-enter`} style={delay(160)}>
-          <div className={s.card}>
+          <div className={`${s.card} glow`} data-glow>
             <p className={s.cardTitle}>{hero.versionsTitle}</p>
             <ul className={s.rows}>
               {plans.versions.map((version) => {
@@ -76,7 +80,7 @@ export function Hero() {
               })}
             </ul>
           </div>
-          <div className={s.card}>
+          <div className={`${s.card} glow`} data-glow>
             <p className={s.cardTitle}>{hero.cycleTitle}</p>
             <ol className={s.cycle}>
               {hero.cycle.map((step) => (

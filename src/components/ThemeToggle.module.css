@@ -10,9 +10,31 @@
   transition: background-color 0.15s;
 }
 
-.toggle:hover {
-  background: var(--bg-strong);
-  color: var(--ink);
+@media (hover: hover) {
+  .toggle:hover {
+    background: var(--bg-strong);
+    color: var(--ink);
+  }
+}
+
+/* 鼠标交互（仅 PC）：悬停时图标轻摆一下 */
+[data-pointer-fx] .toggle:hover {
+  animation: toggle-wiggle 0.45s var(--ease);
+}
+
+@keyframes toggle-wiggle {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  35% {
+    transform: rotate(16deg);
+  }
+
+  70% {
+    transform: rotate(-8deg);
+  }
 }
 
 .icon {

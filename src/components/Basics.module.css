@@ -43,6 +43,10 @@
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--bg);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.25s var(--ease);
 }
 
 .cardHead {
@@ -57,6 +61,7 @@
 
 .cardHead svg {
   flex: none;
+  transition: transform 0.25s var(--ease);
 }
 
 .iconBlue {
@@ -142,6 +147,32 @@
   padding: 8px 14px;
   border-radius: var(--r-pill);
   background: var(--bg-strong);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.25s var(--ease);
+}
+
+/* 鼠标交互（仅 PC）：卡片轻抬、图标微转；悬停药丸时对应的概念卡高亮，反之亦然 */
+[data-pointer-fx] .card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
+
+[data-pointer-fx] .card:hover .cardHead svg {
+  transform: scale(1.12) rotate(-6deg);
+}
+
+[data-pointer-fx] .card[data-active] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-soft);
+  transform: translateY(-2px);
+}
+
+[data-pointer-fx] .chain li[data-active] span {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  transform: translateY(-2px);
 }
 
 @media (max-width: 899px) {

@@ -100,11 +100,24 @@
   font-weight: 600;
   line-height: 1.4;
   color: var(--ink);
+  transition:
+    transform 0.2s var(--ease),
+    background-color 0.2s;
 }
 
 .items svg {
   flex: none;
   color: var(--ok);
+  transition: transform 0.25s var(--ease);
+}
+
+/* 鼠标交互（仅 PC）：交付内容项轻抬，对勾微弹 */
+[data-pointer-fx] .items li:hover {
+  transform: translateY(-1px);
+}
+
+[data-pointer-fx] .items li:hover svg {
+  transform: scale(1.25);
 }
 
 /* 继承项：用一句话概括上一档的全部内容 */

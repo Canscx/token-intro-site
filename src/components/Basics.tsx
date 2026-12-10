@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { BadgeDollarSign, Cpu, Layers, Route, Server, Zap } from 'lucide-react'
 import { basics, type BasicsIcon } from '../content/basics'
 import { Section } from './Section'
@@ -13,6 +14,15 @@ const icons: Record<BasicsIcon, typeof Server> = {
 }
 
 export function Basics() {
+  // 链路药丸与概念卡联动：记下鼠标所在的序号（只在鼠标指针进入时设置）
+  const [active, setActive] = useState<number | null>(null)
+  const enter = (index: number) => (event: React.PointerEvent) => {
+    if (event.pointerType === 'mouse') setActive(index)
+  }
+  const leave = (event: React.PointerEvent) => {
+    if (event.pointerType === 'mouse') setActive(null)
+  }
+
   return (
     <Section id="basics" tone="soft" title={basics.title} sub={basics.sub}>
       <div className={s.conclusion} data-reveal>
@@ -29,9 +39,13 @@ export function Basics() {
           return (
             <li
               key={item.id}
-              className={s.card}
+              className={`${s.card} glow`}
+              data-glow
+              data-active={active === index ? '' : undefined}
               data-reveal
               style={{ '--delay': `${(index % 3) * 90}ms` } as React.CSSProperties}
+              onPointerEnter={enter(index)}
+              onPointerLeave={leave}
             >
               <h3 className={s.cardHead}>
                 <Icon
@@ -60,8 +74,13 @@ export function Basics() {
       <div className={s.chainBand} data-reveal>
         <Route size={20} strokeWidth={1.75} aria-hidden="true" />
         <ol className={s.chain} aria-label="六个概念的关系">
-          {basics.chain.map((name) => (
-            <li key={name}>
+          {basics.chain.map((name, index) => (
+            <li
+              key={name}
+              data-active={active === index ? '' : undefined}
+              onPointerEnter={enter(index)}
+              onPointerLeave={leave}
+            >
               <span>{name}</span>
             </li>
           ))}

@@ -47,6 +47,7 @@ pnpm verify -- --single   # 验证单文件版
 | 发票样张、模板文件 | 替换 `src/assets/invoice/`、`src/assets/downloads/` 下的文件 | `pnpm build` |
 | 隐藏或恢复板块 | `src/content/site.ts` 的 `sections`（`false` = 不显示） | `pnpm build` |
 | 介绍视频 | 替换 `src/assets/video/intro.mp4` | `pnpm build` |
+| 鼠标交互动效的幅度、开关 | `src/hooks/usePointerFx.ts` 与各板块 CSS 里的 `[data-pointer-fx]` 规则 | `pnpm verify` |
 
 新增汉字后，`pnpm check` 会提示字体子集缺字；`pnpm build` 会自动重新裁剪。
 
@@ -56,7 +57,7 @@ pnpm verify -- --single   # 验证单文件版
 src/content/      文案数据
 src/components/   页面板块与基础组件
 src/styles/       设计令牌与基础样式
-src/hooks/        主题、入场动画、打字机、清单进度
+src/hooks/        主题、入场动画、打字机、清单进度、鼠标交互
 src/assets/       Logo、字体子集、发票样张、模板、介绍视频（不进仓库）
 scripts/          字体裁剪、内容校验、品牌导出、验证
 public/           favicon、分享图、品牌资产

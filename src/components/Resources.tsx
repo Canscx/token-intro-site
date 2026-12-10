@@ -20,7 +20,7 @@ export function Resources() {
             const Icon = fileIcons[file.id as keyof typeof fileIcons] ?? FileText
             const source = fileSources[file.id] ?? ''
             return (
-              <div key={file.id} className={s.file}>
+              <div key={file.id} className={`${s.file} glow`} data-glow>
                 <span className={s.fileIcon}>
                   <Icon size={22} strokeWidth={1.75} aria-hidden="true" />
                 </span>

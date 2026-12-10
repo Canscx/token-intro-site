@@ -66,14 +66,22 @@
     box-shadow 0.2s;
 }
 
-.invoiceBtn:hover {
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow);
+@media (hover: hover) {
+  .invoiceBtn:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow);
+  }
 }
 
 .invoiceBtn img {
   width: 100%;
   height: auto;
+  transition: transform 0.5s var(--ease);
+}
+
+/* 鼠标交互（仅 PC）：样张轻微放大，「放大查看」变蓝 */
+[data-pointer-fx] .invoiceBtn:hover img {
+  transform: scale(1.02);
 }
 
 .zoom {
@@ -91,6 +99,16 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--ink);
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+
+[data-pointer-fx] .invoiceBtn:hover .zoom {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #ffffff;
 }
 
 .caption {
@@ -165,8 +183,10 @@
   transition: background-color 0.15s;
 }
 
-.close:hover {
-  background: var(--bg-strong);
+@media (hover: hover) {
+  .close:hover {
+    background: var(--bg-strong);
+  }
 }
 
 .dialogBody {

@@ -234,17 +234,28 @@ html.js .section-head[data-visible]::after {
   color: #ffffff;
 }
 
-.btn-primary:hover {
-  background: var(--primary-hover);
-}
-
 .btn-secondary {
   background: var(--bg-strong);
   color: var(--ink);
 }
 
-.btn-secondary:hover {
-  background: color-mix(in srgb, var(--bg-strong) 78%, var(--ink));
+/* 悬停样式只在有鼠标的设备上生效，触屏点按后不残留 */
+@media (hover: hover) {
+  .btn-primary:hover {
+    background: var(--primary-hover);
+  }
+
+  .btn-secondary:hover {
+    background: color-mix(in srgb, var(--bg-strong) 78%, var(--ink));
+  }
+}
+
+/* 磁吸按钮：位移由 usePointerFx 写入，移开时靠这条过渡回弹 */
+[data-magnet] {
+  transition:
+    background-color 0.18s,
+    color 0.18s,
+    transform 0.25s var(--ease);
 }
 
 .btn-sm {
@@ -316,6 +327,65 @@ html.js [data-reveal] {
 html.js [data-reveal][data-visible] {
   opacity: 1;
   transform: none;
+}
+
+/* ── 鼠标聚光（仅 PC） ──
+   卡片表面与边框跟随鼠标位置出现一圈很淡的光，坐标 --mx / --my 由 usePointerFx 写入。
+   ::before 在卡片底色之上、文字之下；::after 只画 1px 边框。 */
+.glow {
+  position: relative;
+  isolation: isolate;
+}
+
+.glow::before,
+.glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+}
+
+.glow::before {
+  z-index: -1;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--primary-text) 9%, transparent),
+    transparent 70%
+  );
+}
+
+.glow::after {
+  padding: 1px;
+  background: radial-gradient(
+    220px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--primary-text) 55%, transparent),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+[data-pointer-fx] .glow:hover::before,
+[data-pointer-fx] .glow:hover::after {
+  opacity: 1;
+}
+
+/* 深蓝板块上的卡片用白色光晕 */
+.section-band .glow::before {
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.07), transparent 70%);
+}
+
+.section-band .glow::after {
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.5), transparent 70%);
 }
 
 /* 主题切换时给颜色一个短过渡，平时不影响悬停等交互 */

@@ -38,7 +38,16 @@
   white-space: nowrap;
 }
 
+.brandMark {
+  transition: transform 0.3s var(--ease);
+}
+
+[data-pointer-fx] .brand:hover .brandMark {
+  transform: rotate(-12deg) scale(1.06);
+}
+
 .nav {
+  position: relative;
   display: flex;
   margin-left: 8px;
 }
@@ -62,23 +71,33 @@
   transition: color 0.15s;
 }
 
-.nav a:hover {
-  color: var(--ink);
+@media (hover: hover) {
+  .nav a:hover {
+    color: var(--ink);
+  }
 }
 
 .nav a[aria-current='true'] {
   color: var(--ink);
 }
 
-.nav a[aria-current='true']::after {
-  content: '';
+/* 指示条：位置由 Navbar 量好写入，悬停或聚焦时在菜单项之间滑动 */
+.indicator {
   position: absolute;
-  right: 12px;
+  left: 0;
   bottom: 8px;
-  left: 12px;
   height: 2px;
   border-radius: 2px;
   background: var(--primary);
+  pointer-events: none;
+  transition:
+    transform 0.3s var(--ease),
+    width 0.3s var(--ease),
+    opacity 0.2s;
+}
+
+.indicator[data-shown='false'] {
+  opacity: 0;
 }
 
 .actions {
@@ -99,8 +118,10 @@
   transition: background-color 0.15s;
 }
 
-.menuBtn:hover {
-  background: var(--bg-strong);
+@media (hover: hover) {
+  .menuBtn:hover {
+    background: var(--bg-strong);
+  }
 }
 
 .drawer {

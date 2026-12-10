@@ -16,10 +16,10 @@ export function Process() {
   return (
     <Section id="process" title={cooperation.title} sub={cooperation.sub}>
       <ol className={s.steps} data-reveal>
-        {cooperation.steps.map((step) => {
+        {cooperation.steps.map((step, index) => {
           const Icon = icons[step.icon]
           return (
-            <li key={step.no} className={s.step}>
+            <li key={step.no} className={s.step} style={{ '--k': index } as React.CSSProperties}>
               <span className={s.no}>{step.no}</span>
               <span className={s.plate}>
                 <Icon size={20} strokeWidth={1.75} aria-hidden="true" />

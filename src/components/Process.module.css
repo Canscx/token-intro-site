@@ -33,6 +33,25 @@
   position: relative;
 }
 
+/* 鼠标交互（仅 PC）：悬停某一步，盖住这一步之后的蓝线，蓝线看起来缩回到这一步 */
+.step::after {
+  content: '';
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  width: calc((5 - var(--k, 0)) * (100% + var(--gap)) - 50%);
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.35s var(--ease);
+}
+
+[data-pointer-fx] .step:hover::after {
+  transform: scaleX(1);
+}
+
 .no {
   display: block;
   margin-bottom: 12px;
@@ -122,6 +141,10 @@
     grid-template-columns: 40px minmax(0, 1fr);
     column-gap: 20px;
     padding-bottom: 28px;
+  }
+
+  .step::after {
+    display: none;
   }
 
   .step:last-child {

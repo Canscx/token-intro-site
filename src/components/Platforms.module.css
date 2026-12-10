@@ -36,9 +36,11 @@
     border-color 0.2s;
 }
 
-.card:hover {
-  border-color: rgba(255, 255, 255, 0.32);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .card:hover {
+    border-color: rgba(255, 255, 255, 0.32);
+    transform: translateY(-2px);
+  }
 }
 
 .plate {
@@ -49,6 +51,9 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.08);
   color: var(--band-ink);
+  transition:
+    background-color 0.2s,
+    transform 0.25s var(--ease);
 }
 
 .name {
@@ -78,6 +83,20 @@
   font-size: 15px;
   font-weight: 600;
   color: var(--band);
+}
+
+.action svg {
+  transition: transform 0.25s var(--ease);
+}
+
+/* 鼠标交互（仅 PC）：图标底盘放大，箭头往外挪一点 */
+[data-pointer-fx] .card:hover .plate {
+  background: rgba(255, 255, 255, 0.16);
+  transform: scale(1.08);
+}
+
+[data-pointer-fx] .card:hover .action svg {
+  transform: translate(2px, -2px);
 }
 
 .note {
