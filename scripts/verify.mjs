@@ -244,6 +244,36 @@ try {
       if (a.theme !== theme) report(`${label}: 主题为 ${a.theme}`)
       if (errors.length) report(`${label}: 控制台错误：${errors.join(' | ')}`)
       await page.screenshot({ path: join(outDir, `${label}.png`), fullPage: true })
+
+      // 窄屏竖向时间轴：最后一步上方有连线，线不伸到最后一个图标下方（对截图取像素判断）
+      if (vp.width <= 767) {
+        const steps = page.locator('#process ol')
+        const shot = await steps.screenshot()
+        const probe = await steps.evaluate(async (list, data) => {
+          const image = new Image()
+          image.src = 'data:image/png;base64,' + data
+          await image.decode()
+          const canvas = document.createElement('canvas')
+          canvas.width = image.width
+          canvas.height = image.height
+          const ctx = canvas.getContext('2d')
+          ctx.drawImage(image, 0, 0)
+          const top = list.getBoundingClientRect().top
+          const last = list.lastElementChild
+          const lastTop = last.getBoundingClientRect().top - top
+          const plateBottom = last.children[1].getBoundingClientRect().bottom - top
+          const belowY = Math.round(plateBottom + 14)
+          const row = (y) => [19, 20, 21].map((x) => Array.from(ctx.getImageData(x, Math.round(y), 1, 1).data.slice(0, 3)))
+          return {
+            between: row(lastTop - 14),
+            below: row(belowY),
+            bg: Array.from(ctx.getImageData(4, belowY, 1, 1).data.slice(0, 3)),
+          }
+        }, shot.toString('base64'))
+        const near = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) <= 12
+        if (!probe.between.some((color) => !near(color, probe.bg))) report(`${label}: 竖向时间轴在最后一步上方应有连线`)
+        if (probe.below.some((color) => !near(color, probe.bg))) report(`${label}: 竖向时间轴的线伸到了最后一个图标下方`)
+      }
       await context.close()
     }
   }

@@ -151,6 +151,18 @@
     padding-bottom: 0;
   }
 
+  /* 最后一步：线的底边在文字下方，会伸到图标下面；用一条背景色的细条盖掉（图标外圈也是这样盖线的） */
+  .step:last-child::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: 20px;
+    bottom: 0;
+    left: 20px;
+    width: 1px;
+    background: var(--bg);
+  }
+
   .plate {
     grid-row: 1 / span 3;
     box-shadow: 0 0 0 6px var(--bg);
