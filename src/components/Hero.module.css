@@ -49,7 +49,7 @@
   width: 0.11em;
 }
 
-/* 光标：打字时常亮，打完闪两下再淡出 */
+/* 光标：打字时常亮，打完闪两下后消失（闪多久、闪几下由内联样式给） */
 .caret {
   display: inline-block;
   width: 0.05em;
@@ -61,12 +61,10 @@
 }
 
 .caret[data-caret='idle'] {
-  animation: caret-blink 1s steps(1, end) infinite;
-}
-
-.caret[data-caret='fading'] {
-  opacity: 0;
-  transition: opacity 0.3s ease-out;
+  animation-name: caret-blink;
+  animation-timing-function: steps(1, end);
+  /* 闪完停在最后一帧（灭），直到被移除 */
+  animation-fill-mode: forwards;
 }
 
 @keyframes caret-blink {

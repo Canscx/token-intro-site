@@ -270,7 +270,13 @@ try {
       if (!live) return
       // 版面基准取第一个字母出现的那一刻（字体已就绪），到打完都不应再变
       if (!state.first && live.textContent.length > 0) state.first = snapshot()
-      state.samples.push({ t: performance.now(), n: live.textContent.length })
+      const caret = document.querySelector('[data-caret]')
+      state.samples.push({
+        t: performance.now(),
+        n: live.textContent.length,
+        // 光标：null = 已移除，'1' / '0' = 当前不透明度
+        caret: caret ? getComputedStyle(caret).opacity : null,
+      })
       if (document.querySelector('[data-typewriter]')?.getAttribute('data-phase') === 'done') clearInterval(timer)
     }, 20)
   })
@@ -289,6 +295,7 @@ try {
     return {
       samples: state.samples.map((sample) => sample.n),
       times: state.samples.map((sample) => Math.round(sample.t)),
+      carets: state.samples.map((sample) => sample.caret),
       before: state.first,
       after: state.snapshot(),
       text: live.textContent,
@@ -304,6 +311,18 @@ try {
   if (!typing.samples.some((n) => n > 0 && n < 5)) report('没有观察到打字过程（字符数应从 0 逐步增加到 5）')
   if (typing.text !== 'Token') report('打字机结束后应为 Token，实际「' + typing.text + '」')
   if (typing.caret !== 0) report('打字机结束后光标未移除')
+  // 打字过程中光标常亮；打完以后 亮→灭→亮→灭 再移除（闪两下），全程约 1.2 秒
+  const withCaret = typing.samples.map((n, i) => ({ n, t: typing.times[i], caret: typing.carets[i] }))
+  if (withCaret.some((sample) => sample.n > 0 && sample.n < 5 && sample.caret !== '1')) report('打字过程中光标应常亮')
+  const tail = withCaret.filter((sample) => sample.n === 5)
+  // 移除的那一刻可能还没轮到下一次采样，所以「移除」只在采到时出现；光标确实没了由上面的计数断言保证
+  const blink = tail.map((sample) => (sample.caret === null ? '移除' : sample.caret)).filter((state, i, all) => i === 0 || state !== all[i - 1])
+  const tailMs = tail.length ? tail[tail.length - 1].t - tail[0].t : 0
+  console.log('[verify] 打字完成后光标：' + blink.join('→') + '，共 ' + tailMs + 'ms')
+  if (blink.join('>') !== '1>0>1>0' && blink.join('>') !== '1>0>1>0>移除') {
+    report('打字完成后光标应闪两下再消失（亮→灭→亮→灭→移除），实际：' + blink.join('→'))
+  }
+  if (tailMs < 1000 || tailMs > 1500) report('打字完成后光标闪烁时长应为 1.2 秒左右，实际 ' + tailMs + 'ms')
   if (moved) report('打字过程中标题尺寸或位置发生变化：' + JSON.stringify(typing.before) + ' → ' + JSON.stringify(typing.after))
   if ((await page.getByRole('heading', { level: 1, name: '算力 Token 贸易增量服务', exact: true }).count()) !== 1) {
     report('H1 的可访问名应为「算力 Token 贸易增量服务」')
@@ -482,9 +501,19 @@ try {
     if (!(meta.duration > 300 && meta.duration < 360)) report('介绍视频时长异常：' + meta.duration)
     if (meta.width !== 960 || meta.height !== 540) report('介绍视频尺寸异常：' + meta.width + '×' + meta.height)
     if (!single) {
-      const [download] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.getByRole('link', { name: '下载视频' }).click()])
-      if (download.suggestedFilename() !== '介绍视频.mp4') report('视频下载文件名应为 介绍视频.mp4，实际 ' + download.suggestedFilename())
-      const path = await download.path()
+      // Chrome 偶尔会在大文件传到几百 KB 时自己中断下载（与页面无关，本机验证时偶发），所以失败后重试
+      let path
+      let suggested
+      for (let attempt = 1; attempt <= 3 && !path; attempt++) {
+        const [download] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.getByRole('link', { name: '下载视频' }).click()])
+        suggested = download.suggestedFilename()
+        try {
+          path = await download.path()
+        } catch {
+          if (attempt < 3) await page.waitForTimeout(500)
+        }
+      }
+      if (suggested !== '介绍视频.mp4') report('视频下载文件名应为 介绍视频.mp4，实际 ' + suggested)
       if (!path || sha(readFileSync(path)) !== sha(readFileSync(videoSource))) report('下载的视频与源文件不一致')
     }
   }

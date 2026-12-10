@@ -14,8 +14,8 @@ const delay = (ms: number) => ({ '--delay': `${ms}ms` }) as CSSProperties
 
 export function Hero() {
   const { hero } = site
-  const { text, phase } = useTypewriter(hero.title.accent)
-  const showCaret = phase === 'typing' || phase === 'idle' || phase === 'fading'
+  const { text, phase, caretStyle } = useTypewriter(hero.title.accent)
+  const showCaret = phase === 'typing' || phase === 'idle'
   return (
     <section id="top" className={s.hero} aria-labelledby="hero-title">
       <div className={`container ${s.grid}`}>
@@ -30,7 +30,7 @@ export function Hero() {
                 </span>
                 <span className={s.typeLive} aria-hidden="true" data-typewriter-live>
                   {text}
-                  {showCaret ? <i className={s.caret} data-caret={phase} aria-hidden="true" /> : null}
+                  {showCaret ? <i className={s.caret} data-caret={phase} style={caretStyle} aria-hidden="true" /> : null}
                 </span>
               </em>
               {/* 读屏与复制用：打字过程中也始终是完整标题 */}
