@@ -16,9 +16,10 @@ export const site = {
     title: { before: '算力', accent: 'Token', after: '贸易增量服务' },
     lead: '聚焦算力 Token 贸易增量需求，助力合作高效推进。',
     points: ['当月开票', '当月交付', '当月走款'],
-    primary: { label: '查看合作版本', href: '#plans' },
-    secondary: { label: '进入业务平台', href: '#platforms' },
-    // 首屏右侧第一张卡片：三个版本一览，内容取自 src/content/plans.ts
+    // 首屏右侧三张立体白卡：多模型聚合（右上浮卡）、三个版本（中景主卡）、当月闭环（左下浮卡）
+    modelsTitle: '多模型聚合',
+    modelsBadge: 'API 网关',
+    modelsReplayLabel: '点击预览首屏聚合的九家主流大模型背景光效',
     versionsTitle: '三个版本',
     cycleTitle: '当月闭环',
     cycle: ['开票', '交付', '走款'],
@@ -43,24 +44,22 @@ export const site = {
     requirements: true,
     resources: true,
     video: true,
-    platforms: true,
+    closing: true,
   } as Record<string, boolean>,
-  platforms: {
-    title: '业务平台入口',
-    sub: '免费使用整套系统，让资料、交付与风险管理清晰可见',
-    points: ['业务资料可查询', '交付过程可追踪', '风险事项可提示'],
-    note: '点击后将在新窗口打开对应平台',
-    items: [
-      { id: 'admin', name: '管理平台', url: 'http://admin.token.ylrzcloud.com', action: '进入管理平台' },
-      { id: 'agent', name: '代理平台', url: 'http://agent.token.ylrzcloud.com', action: '进入代理平台' },
-      { id: 'tenant', name: '租户平台', url: 'http://token.ylrzcloud.com', action: '进入租户平台' },
-    ],
-  },
   closing: {
     title: '携手推进数字化业务建设',
-    body: ['以 AI 与软件技术为基础，', '助力企业构建可持续的数字化业务能力。'],
+    body: ['以 AI 与软件技术为基础', '助力企业构建可持续的数字化业务能力'],
+    highlights: ['AI', '可持续'],
   },
   footer: {
+    links: [
+      { id: 'basics', label: 'Token 是什么', href: '#basics' },
+      { id: 'plans', label: '合作版本', href: '#plans' },
+      { id: 'process', label: '合作流程', href: '#process' },
+      { id: 'requirements', label: '准入门槛', href: '#requirements' },
+      { id: 'resources', label: '合作资料', href: '#resources' },
+      { id: 'video', label: '介绍视频', href: '#video' },
+    ] satisfies NavItem[],
     notes: [
       '本页为业务介绍材料，具体合作条款以双方签署的合同为准。',
       '发票样张已做脱敏处理，仅供开票格式参考。',

@@ -6,6 +6,7 @@
 }
 
 .progress {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -38,6 +39,56 @@
   opacity: 0.6;
 }
 
+/* 13/13 全部勾满时在最后点中的复选框上方就近绽放 6 枚 AI 图标庆祝彩蛋 */
+.celebrateHost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.celebrateBadge {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--primary-text) 24%, var(--line));
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 6px 16px -4px rgba(11, 31, 58, 0.16);
+  animation: celebrate-burst 0.92s linear var(--delay, 0ms) both;
+}
+
+:global([data-theme='dark']) .celebrateBadge {
+  background: #142238;
+  border-color: rgba(110, 168, 255, 0.32);
+  box-shadow: 0 6px 18px -2px rgba(0, 0, 0, 0.55);
+}
+
+@keyframes celebrate-burst {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.72) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(calc(var(--dx) * 0.18), calc(var(--peak, -46px) * 0.18), 0) scale(1.04)
+      rotate(calc(var(--rot, 0deg) * 0.18));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx), var(--peak, -46px), 0) scale(0.88) rotate(var(--rot, 0deg));
+  }
+}
+
 .item {
   position: relative;
   display: grid;
@@ -50,10 +101,16 @@
   transition: background-color 0.15s;
 }
 
+.boxWrap {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+}
+
 .input {
   position: absolute;
-  top: 15px;
-  left: 0;
+  inset: 0;
   width: 22px;
   height: 22px;
   margin: 0;
@@ -66,7 +123,6 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  margin-top: 1px;
   border: 1.5px solid var(--line-strong);
   border-radius: 6px;
   background: var(--bg);
@@ -81,11 +137,97 @@
   border-color: var(--primary);
   background: var(--primary);
   color: #ffffff;
+  animation: box-pop 0.28s var(--ease);
 }
 
 .input:focus-visible + .box {
   outline: 2px solid var(--primary-text);
   outline-offset: 2px;
+}
+
+@keyframes box-pop {
+  0% {
+    transform: scale(0.86);
+  }
+  55% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 单条 Todo 勾选 / 取消勾选时蹦出的随机 AI 小徽章（电脑端与手机端双端触发） */
+.popBadge {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--primary-text) 22%, var(--line));
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 6px 14px -4px rgba(11, 31, 58, 0.18);
+  pointer-events: none;
+}
+
+:global([data-theme='dark']) .popBadge {
+  background: #142238;
+  border-color: rgba(110, 168, 255, 0.3);
+  box-shadow: 0 6px 16px -2px rgba(0, 0, 0, 0.55);
+}
+
+.popBadge[data-todo-pop='check'] {
+  animation: todo-pop-check 0.68s linear both;
+}
+
+.popBadge[data-todo-pop='uncheck'] {
+  animation: todo-pop-uncheck 0.62s linear both;
+}
+
+.popIcon {
+  width: 15px;
+  height: 15px;
+}
+
+.popIconWide {
+  width: 19px;
+  height: 19px;
+}
+
+@keyframes todo-pop-check {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.75) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(calc(var(--dx) * 0.18), -8px, 0) scale(1) rotate(calc(var(--rot, 0deg) * 0.18));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx), -44px, 0) scale(0.92) rotate(var(--rot, 0deg));
+  }
+}
+
+@keyframes todo-pop-uncheck {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.78) rotate(0deg);
+  }
+  18% {
+    opacity: 0.9;
+    transform: translate3d(calc(var(--dx) * 0.18), -6px, 0) scale(0.96) rotate(calc(var(--rot, 0deg) * 0.18));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx), -34px, 0) scale(0.86) rotate(var(--rot, 0deg));
+  }
 }
 
 .itemNo {

@@ -63,6 +63,29 @@
   );
 }
 
+/* 外层文字区纯透明羽化镂空容器：与内层探照灯遮罩自然叠乘，深浅双色均零补丁轮廓 */
+.logoSafeZone {
+  position: absolute;
+  inset: 0;
+}
+
+.logoSafeZone[data-feather='true'] {
+  -webkit-mask-image: radial-gradient(
+    ellipse var(--safe-rx, 460px) var(--safe-ry, 190px) at var(--safe-cx, 50%) var(--safe-cy, 50%),
+    transparent 0%,
+    transparent var(--safe-stop, 76%),
+    rgba(0, 0, 0, 0.35) calc(var(--safe-stop, 76%) + 12%),
+    #000 100%
+  );
+  mask-image: radial-gradient(
+    ellipse var(--safe-rx, 460px) var(--safe-ry, 190px) at var(--safe-cx, 50%) var(--safe-cy, 50%),
+    transparent 0%,
+    transparent var(--safe-stop, 76%),
+    rgba(0, 0, 0, 0.35) calc(var(--safe-stop, 76%) + 12%),
+    #000 100%
+  );
+}
+
 /* 9 家 AI 品牌矩阵：默认隐藏，仅在开场扫光或鼠标探照光圈内柔透显露 */
 .logoMask {
   position: absolute;
@@ -111,12 +134,17 @@
 }
 
 .badge {
+  justify-self: center;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 6px 8px;
   color: #162235;
+}
+
+.badge[data-avoid] {
+  visibility: hidden;
 }
 
 :global([data-theme='dark']) .badge {
@@ -151,15 +179,4 @@
   color: var(--ink-2);
   opacity: 0.72;
   white-space: nowrap;
-}
-
-/* 左侧大标题正后方的柔和缓冲层，削弱极端重叠时的视觉干扰，保留周边通透感 */
-.copyShield {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    360px 230px at 26% 44%,
-    color-mix(in srgb, var(--bg) 52%, transparent),
-    transparent 78%
-  );
 }

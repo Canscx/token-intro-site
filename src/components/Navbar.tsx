@@ -96,9 +96,6 @@ export function Navbar() {
 
           <div className={s.actions}>
             <ThemeToggle />
-            <a href="#platforms" className={`btn btn-primary btn-sm ${s.cta}`} data-magnet>
-              平台入口
-            </a>
             <button
               type="button"
               className={s.menuBtn}
@@ -143,11 +140,6 @@ export function Navbar() {
               ))}
             </ul>
           </nav>
-          <div className={s.drawerFoot}>
-            <a href="#platforms" className="btn btn-primary btn-block" onClick={closeDrawer}>
-              平台入口
-            </a>
-          </div>
         </div>
       </dialog>
     </>

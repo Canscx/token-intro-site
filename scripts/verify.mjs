@@ -409,26 +409,47 @@ try {
   if (!(await page.evaluate(hasFinePointer))) report('桌面环境应报告 (hover: hover) and (pointer: fine)')
   if (!(await page.evaluate(hasPointerFx))) report('桌面环境应启用鼠标交互动效（html[data-pointer-fx]）')
 
-  // 按钮磁吸：鼠标靠近时偏移，移开回弹
-  const cta = page.locator('#top a.btn-primary')
-  const ctaBox = await cta.boundingBox()
-  await page.mouse.move(ctaBox.x + ctaBox.width * 0.85, ctaBox.y + ctaBox.height / 2)
-  await page.waitForTimeout(350)
-  const pulled = await cta.evaluate((el) => el.style.transform)
-  if (!pulled.startsWith('translate(')) report('鼠标靠近主按钮时没有磁吸位移：' + pulled)
-  await page.mouse.move(4, 300)
-  await page.waitForTimeout(350)
-  if (await cta.evaluate((el) => el.style.transform)) report('鼠标移开后主按钮没有回弹')
+  // 全站已移除首屏按钮、导航栏平台入口按钮与磁吸属性；验证普通按钮悬停稳重微抬起（无横向漂移）
+  if ((await page.locator('[data-magnet]').count()) !== 0) report('页面上仍残留已删除的按钮磁吸属性 data-magnet')
+  if ((await page.locator('#top .btn').count()) !== 0) report('首屏不应再显示「查看合作版本」「进入业务平台」按钮')
+  if ((await page.locator('header').first().innerText()).includes('平台入口')) report('导航栏不应再显示「平台入口」按钮')
+  if ((await page.locator('#top [data-hero-points] li').count()) !== 3) report('首屏应保留 3 枚要点胶囊')
 
-  // 首屏「Token」：鼠标划过时字母轻跳
+  const planBtn = page.locator('#plans button.btn').first()
+  await planBtn.scrollIntoViewIfNeeded()
+  const planBtnBox = await planBtn.boundingBox()
+  await page.mouse.move(planBtnBox.x + planBtnBox.width * 0.5, planBtnBox.y + planBtnBox.height / 2)
+  await page.waitForTimeout(300)
+  const btnTransform = await planBtn.evaluate((el) => getComputedStyle(el).transform)
+  if (!btnTransform.startsWith('matrix(1, 0, 0, 1, 0, -')) {
+    report('悬停按钮应仅轻柔垂直微抬且无横向飘移，实际：' + btnTransform)
+  }
+  await page.mouse.move(4, 300)
+  await page.waitForTimeout(300)
+  if ((await planBtn.evaluate((el) => getComputedStyle(el).transform)) !== 'none') report('鼠标移开后按钮没有复原')
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.waitForTimeout(120)
+
+  // 首屏大标题放大至 82px，划过「Token」字母轻跳，点击「Token」可重播打字机
+  const titleFontSize = await page.locator('#hero-title').evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+  if (Math.abs(titleFontSize - 82) > 0.5) report('桌面端首屏大标题字号应放大至 82px，实际 ' + titleFontSize + 'px')
   await page.locator('[data-typewriter]').hover()
   await page.waitForTimeout(150)
   const hop = await page.locator('[data-typewriter-live] span').first().evaluate((el) => getComputedStyle(el).animationName)
   if (hop === 'none') report('鼠标划过「Token」时字母没有动画')
   await page.locator('#hero-title').screenshot({ path: join(previewDir, 'hover-token.png') })
+  await page.locator('[data-typewriter]').click()
+  await page.waitForTimeout(180)
+  const replayPhase = await page.locator('[data-typewriter]').getAttribute('data-phase')
+  if (replayPhase !== 'typing' && replayPhase !== 'wait') report('点击「Token」未能重播打字机，当前阶段：' + replayPhase)
+  await page.waitForFunction(
+    () => document.querySelector('[data-typewriter]')?.getAttribute('data-phase') === 'done',
+    null,
+    { timeout: 4000 },
+  )
 
   // 首屏 AI 探照灯背景与右侧立体堆叠卡片（仅 PC 桌面端）
-  const backdrop = page.locator('[data-ai-backdrop]')
+  const backdrop = page.locator('#top [data-ai-backdrop]')
   if ((await backdrop.count()) !== 1) {
     report('桌面端应挂载首屏 AI 背景阵图')
   } else {
@@ -445,6 +466,12 @@ try {
     }
     await page.locator('#top').screenshot({ path: join(previewDir, 'hero-spotlight-light.png') })
 
+    // 鼠标直接滑到大标题与按钮区域：验证柔边实底护盾彻底隔绝穿透，周围与小字空白区仍丝滑显露
+    const titleBox = await page.locator('#hero-title').boundingBox()
+    await page.mouse.move(titleBox.x + titleBox.width * 0.46, titleBox.y + titleBox.height * 0.45)
+    await page.waitForTimeout(550)
+    await page.locator('#top').screenshot({ path: join(previewDir, 'hero-title-shield.png') })
+
     // 鼠标移出首屏：光圈消散归白
     await page.mouse.move(heroBox.x + 12, heroBox.y + heroBox.height + 60)
     await page.waitForTimeout(750)
@@ -457,29 +484,53 @@ try {
     }
   }
 
-  // 右侧两张卡片立体错位叠放 + 文字不遮挡 + 悬停让位 + 锚点跳转
+  // 右侧全白三卡斜对角微倾叠放 + 文字零遮挡 + 悬停摆正让位 + 点击「多模型聚合」重播扫光彩蛋
+  const modelsCard = page.locator('[data-stack-card="models"]')
   const primaryCard = page.locator('[data-stack-card="primary"]')
   const cycleCard = page.locator('[data-stack-card="cycle"]')
+  const modelsBox = await modelsCard.boundingBox()
   const primaryBox = await primaryCard.boundingBox()
   const cycleBox = await cycleCard.boundingBox()
+  const primaryTitleBox = await primaryCard.locator('p').first().boundingBox()
   const lastRowBox = await primaryCard.locator('li').last().boundingBox()
-  if (!(primaryBox.x < cycleBox.x - 10)) report('桌面端右侧两张卡片应呈左右错位排布')
-  if (!(cycleBox.y < primaryBox.y + primaryBox.height)) report('桌面端前景副卡应轻度叠压于主卡右下边角前方')
-  if (lastRowBox.y + lastRowBox.height > cycleBox.y - 4) report('前景副卡遮挡了主卡最后一行文案')
+  if (!(modelsBox.x > primaryBox.x + 20 && cycleBox.x < primaryBox.x)) {
+    report('桌面端三张卡片应呈右上「多模型聚合」+ 居中主卡 + 左下「当月闭环」斜对角错位排布')
+  }
+  if (!(modelsBox.y + modelsBox.height > primaryBox.y && cycleBox.y < primaryBox.y + primaryBox.height)) {
+    report('桌面端右上与左下浮卡应轻度叠压于居中主卡边角前方')
+  }
+  if (primaryTitleBox.x + primaryTitleBox.width > modelsBox.x - 4 && primaryTitleBox.y < modelsBox.y + modelsBox.height) {
+    report('右上浮卡遮挡了主卡标题「三个版本」')
+  }
+  if (lastRowBox.y + lastRowBox.height > cycleBox.y - 4) report('左下浮卡遮挡了主卡最后一行文案')
 
   const premiumLinkBox = await primaryCard.locator('a[href="#plan-premium"]').boundingBox()
   await page.mouse.move(premiumLinkBox.x + premiumLinkBox.width * 0.5, premiumLinkBox.y + premiumLinkBox.height * 0.5)
   await page.waitForTimeout(450)
   if ((await page.locator('[data-hero-stack]').getAttribute('data-hover')) !== 'primary') {
-    report('悬停主卡时未进入主卡聚焦与副卡让位态')
+    report('悬停主卡时未进入主卡聚焦与双翼让位态')
   }
   await page.locator('#top').screenshot({ path: join(previewDir, 'hero-stack-hover-primary.png') })
+
+  const modelsHoverBox = await modelsCard.boundingBox()
+  await page.mouse.move(modelsHoverBox.x + modelsHoverBox.width * 0.5, modelsHoverBox.y + modelsHoverBox.height * 0.5)
+  await page.waitForTimeout(450)
+  if ((await page.locator('[data-hero-stack]').getAttribute('data-hover')) !== 'models') {
+    report('悬停右上「多模型聚合」浮卡时未进入聚焦摆正态')
+  }
+  await page.locator('#top').screenshot({ path: join(previewDir, 'hero-stack-hover-models.png') })
+
+  // 点击右上「多模型聚合」浮卡：触发首屏背景柔光重扫彩蛋
+  await page.mouse.click(modelsHoverBox.x + modelsHoverBox.width * 0.5, modelsHoverBox.y + modelsHoverBox.height * 0.5)
+  await page.waitForTimeout(260)
+  const replayed = await backdrop.getAttribute('data-sweeping')
+  if (replayed !== 'true') report('点击「多模型聚合」浮卡后未触发首屏柔光巡回扫屏')
 
   const cycleHoverBox = await cycleCard.boundingBox()
   await page.mouse.move(cycleHoverBox.x + cycleHoverBox.width * 0.55, cycleHoverBox.y + cycleHoverBox.height * 0.5)
   await page.waitForTimeout(450)
   if ((await page.locator('[data-hero-stack]').getAttribute('data-hover')) !== 'cycle') {
-    report('悬停深蓝浮卡时未进入副卡聚焦态')
+    report('悬停左下「当月闭环」浮卡时未进入聚焦摆正态')
   }
   await page.locator('#top').screenshot({ path: join(previewDir, 'hero-stack-hover-cycle.png') })
   if ((await page.locator('#plan-premium').count()) !== 1) report('缺少 #plan-premium 锚点目标')
@@ -572,17 +623,35 @@ try {
     if ((await touchPage.locator('[data-ai-backdrop]').count()) !== 0) report('手机触屏设备不应挂载首屏 AI 背景阵图')
     const mPrimary = await touchPage.locator('[data-stack-card="primary"]').boundingBox()
     const mCycle = await touchPage.locator('[data-stack-card="cycle"]').boundingBox()
-    if (Math.abs(mPrimary.width - mCycle.width) > 2 || mCycle.y < mPrimary.y + mPrimary.height + 8) {
-      report('手机端首屏两张卡片应等宽单列平铺且无重叠')
+    const mModels = await touchPage.locator('[data-stack-card="models"]').boundingBox()
+    if (
+      Math.abs(mPrimary.width - mCycle.width) > 2 ||
+      Math.abs(mPrimary.width - mModels.width) > 2 ||
+      mCycle.y < mPrimary.y + mPrimary.height + 8 ||
+      mModels.y < mCycle.y + mCycle.height + 8
+    ) {
+      report('手机端首屏三张卡片应按主卡→闭环→多模型顺序等宽单列平铺且无重叠')
     }
-    const platformCard = touchPage.locator('#platforms [data-glow]').first()
-    await platformCard.tap()
-    const lifted = await platformCard.evaluate((el) => getComputedStyle(el).transform)
-    if (lifted !== 'none') report('触屏点按后平台卡残留悬停位移：' + lifted)
     const touchCard = touchPage.locator('#basics [data-glow]').first()
+    await touchCard.scrollIntoViewIfNeeded()
+    await touchPage.waitForTimeout(750)
     await touchCard.tap()
+    const lifted = await touchCard.evaluate((el) => getComputedStyle(el).transform)
+    if (lifted !== 'none') report('触屏点按后卡片残留悬停位移：' + lifted)
     if (await touchPage.locator('#basics [data-active]').count()) report('触屏点按后不应出现链路联动高亮')
     if ((await touchCard.evaluate((el) => getComputedStyle(el, '::before').opacity)) !== '0') report('触屏点按后不应出现聚光')
+    // 手机触屏点击准入门槛 Todo：勾选与取消勾选均应触发随机 AI 图标跳出彩蛋，且零横向溢出
+    const mTodo = touchPage.locator('#requirements label').first()
+    await mTodo.scrollIntoViewIfNeeded()
+    await mTodo.tap()
+    if ((await touchPage.locator('[data-todo-pop="check"]').count()) < 1) report('手机端勾选准入门槛 Todo 未触发 AI 图标彩蛋')
+    await touchPage.waitForTimeout(120)
+    await mTodo.tap()
+    if ((await touchPage.locator('[data-todo-pop="uncheck"]').count()) < 1) report('手机端取消勾选准入门槛 Todo 未触发 AI 图标彩蛋')
+    const mOverflow = await touchPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
+    if (mOverflow) report('手机端触发 Todo 彩蛋时导致页面横向溢出')
+    await touchPage.waitForTimeout(900)
+    if ((await touchPage.locator('[data-todo-pop]').count()) !== 0) report('手机端 Todo AI 图标彩蛋结束后未自动清理')
   }
   await touch.close()
 
@@ -597,8 +666,84 @@ try {
   const hiddenSelector = '#chain, #models, #deliverables, #addons'
   if (await page.locator(hiddenSelector).count()) report('应隐藏的板块仍在页面上')
   const navText = await page.locator('header').first().innerText()
+  const footerText = await page.locator('footer').first().innerText()
   for (const label of ['业务模式', '交付成果', '增值服务']) {
     if (navText.includes(label)) report('导航仍显示已隐藏的板块：' + label)
+    if (footerText.includes(label)) report('页脚仍显示已隐藏的板块：' + label)
+  }
+  const footerCheck = await page.locator('footer').first().evaluate((footer) => {
+    const brand = footer.querySelector('[data-footer-brand]')
+    const links = Array.from(footer.querySelectorAll('nav a[href^="#"]'))
+    const broken = links
+      .map((a) => a.getAttribute('href').slice(1))
+      .filter((id) => !document.getElementById(id))
+    return {
+      brandTag: brand ? brand.tagName : '',
+      brandChildren: brand ? brand.children.length : 0,
+      brandText: brand ? brand.textContent.trim() : '',
+      linkCount: links.length,
+      broken,
+    }
+  })
+  if (footerCheck.brandTag !== 'BUTTON' || footerCheck.brandChildren !== 2 || footerCheck.brandText !== '算力 Token') {
+    report('页脚品牌 Logo 应为彩蛋按钮且视觉与导航栏一致（标记 + 算力 Token），实际：' + JSON.stringify(footerCheck))
+  }
+  if (footerCheck.linkCount < 5 || footerCheck.broken.length > 0) {
+    report('页脚导航应全部指向现存板块且无失效锚点：' + JSON.stringify(footerCheck))
+  }
+  const footerBrand = page.locator('footer [data-footer-brand]')
+  const footerSpinner = page.locator('footer [data-footer-spinner]')
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }))
+  await page.waitForTimeout(150)
+  await footerBrand.hover()
+  await page.waitForTimeout(250)
+  // 去掉页脚 Logo 悬停倾斜特效
+  if ((await footerSpinner.evaluate((el) => getComputedStyle(el).transform)) !== 'none') {
+    report('页脚 Logo 悬停时不应再倾斜')
+  }
+  // 单击页脚 Logo：不滚回顶部、开始旋转，并随机蹦出 3~4 个 AI 图标彩蛋
+  const scrollBefore = await page.evaluate(() => window.scrollY)
+  await footerBrand.click()
+  await page.waitForTimeout(160)
+  const singleSpin = await footerSpinner.evaluate((el) => ({
+    spinning: el.getAttribute('data-spinning'),
+    transform: getComputedStyle(el).transform,
+  }))
+  const footerPopCount = await page.locator('[data-footer-pop]').count()
+  const scrollAfter = await page.evaluate(() => window.scrollY)
+  if (singleSpin.spinning !== 'true' || singleSpin.transform === 'none') {
+    report('点击页脚 Logo 后未开始旋转：' + JSON.stringify(singleSpin))
+  }
+  if (footerPopCount < 3 || footerPopCount > 4) {
+    report(`单击页脚 Logo 应随机蹦出 3~4 枚 AI 图标彩蛋，实际 ${footerPopCount} 枚`)
+  }
+  if (Math.abs(scrollAfter - scrollBefore) > 5) {
+    report(`点击页脚 Logo 不应跳转回首屏，滚动位置变化：${scrollBefore} → ${scrollAfter}`)
+  }
+  // 连续快速点击加速：触发高速 Turbo 青蓝光晕并叠加更多 AI 图标，停手后自动减速归正回 0°
+  for (let i = 0; i < 4; i += 1) {
+    await footerBrand.click()
+    await page.waitForTimeout(60)
+  }
+  const turboState = await footerSpinner.evaluate((el) => ({
+    glow: parseFloat(el.style.getPropertyValue('--spin-glow') || '0'),
+    pops: document.querySelectorAll('[data-footer-pop]').length,
+  }))
+  if (turboState.glow <= 0 || turboState.pops < 8) {
+    report('连续狂点页脚 Logo 未触发高速加速光晕或叠加彩蛋：' + JSON.stringify(turboState))
+  }
+  await page.waitForFunction(
+    () => document.querySelector('[data-footer-spinner]')?.getAttribute('data-spinning') === 'false',
+    null,
+    { timeout: 6000 },
+  )
+  const settledTransform = await footerSpinner.evaluate((el) => getComputedStyle(el).transform)
+  if (settledTransform !== 'none') {
+    report('页脚 Logo 停止旋转后未归正回 0°：' + settledTransform)
+  }
+  await page.waitForTimeout(600)
+  if ((await page.locator('[data-footer-pop]').count()) !== 0) {
+    report('页脚 Logo 彩蛋动画结束后未自动清理')
   }
 
   // ── 首屏卡片：三个版本一览 + 当月闭环，不再出现「三条收入路径」 ──
@@ -680,7 +825,7 @@ try {
     }
   }
 
-  // 主题切换与记忆（回滚至顶部，顺便截一张深色模式下的首屏探照灯与立体卡片预览图）
+  // 主题切换与记忆（顺便采集深色首屏探照灯与深色压轴结语预览图）
   await page.evaluate(() => window.scrollTo(0, 0))
   await page.waitForTimeout(150)
   await page.getByRole('button', { name: '切换到深色模式' }).click()
@@ -689,17 +834,63 @@ try {
   await page.mouse.move(darkHeroBox.x + darkHeroBox.width * 0.45, darkHeroBox.y + darkHeroBox.height * 0.42)
   await page.waitForTimeout(600)
   await page.locator('#top').screenshot({ path: join(previewDir, 'hero-spotlight-dark.png') })
+  await page.locator('#closing').scrollIntoViewIfNeeded()
+  await page.waitForTimeout(450)
+  await page.locator('#closing').screenshot({ path: join(previewDir, 'closing-dark.png') })
   await page.reload({ waitUntil: 'load' })
   if ((await page.getAttribute('html', 'data-theme')) !== 'dark') report('刷新后主题未保持')
   await page.getByRole('button', { name: '切换到浅色模式' }).click()
 
-  // 平台入口
-  const links = await page.locator('#platforms a[target="_blank"]').evaluateAll((els) =>
-    els.map((el) => ({ href: el.getAttribute('href'), target: el.getAttribute('target'), rel: el.getAttribute('rel') })),
-  )
-  const expected = ['http://admin.token.ylrzcloud.com', 'http://agent.token.ylrzcloud.com', 'http://token.ylrzcloud.com']
-  if (JSON.stringify(links.map((l) => l.href)) !== JSON.stringify(expected)) report(`平台链接不正确：${JSON.stringify(links)}`)
-  if (links.some((l) => l.target !== '_blank' || !(l.rel || '').includes('noopener'))) report('平台链接缺少 target=_blank 或 rel=noopener')
+  // 业务平台入口已彻底删除；压轴结语独立纯白底位于页末
+  if ((await page.locator('#platforms').count()) !== 0) report('业务平台入口板块 #platforms 仍存在于页面')
+  const fullHtml = await page.content()
+  for (const removed of ['业务平台入口', '进入业务平台', '查看合作版本', '平台入口', 'ylrzcloud.com']) {
+    if (fullHtml.includes(removed)) report('页面源码中仍残留已删除内容：' + removed)
+  }
+  const closingEl = page.locator('#closing')
+  await closingEl.scrollIntoViewIfNeeded()
+  await page.waitForTimeout(450)
+  const closingInfo = await closingEl.evaluate((el) => {
+    const main = document.getElementById('main')
+    const headline = el.querySelector('#closing-title')
+    return {
+      text: el.innerText,
+      bg: getComputedStyle(el).backgroundColor,
+      bodyBg: getComputedStyle(document.body).backgroundColor,
+      isLastInMain: main?.lastElementChild === el,
+      fontSize: headline ? parseFloat(getComputedStyle(headline).fontSize) : 0,
+    }
+  })
+  if (!closingInfo.isLastInMain) report('压轴结语 #closing 应位于主内容区最末（Footer 之前）')
+  if (closingInfo.bg !== closingInfo.bodyBg) report(`压轴结语背景应为纯白浅色底，实际 ${closingInfo.bg} vs ${closingInfo.bodyBg}`)
+  if (Math.abs(closingInfo.fontSize - 44) > 0.5) report(`桌面端压轴结语主宣言字号应为 44px，实际 ${closingInfo.fontSize}px`)
+  for (const phrase of ['携手推进数字化业务建设', '以 AI 与软件技术为基础', '助力企业构建可持续的数字化业务能力', '流程清晰']) {
+    if (!closingInfo.text.includes(phrase)) report('压轴结语缺少文案：' + phrase)
+  }
+  await closingEl.screenshot({ path: join(previewDir, 'closing-light.png') })
+
+  // 压轴结语 PC 端 AI 探照灯 + 中央文字羽化避让验证
+  const closingBackdrop = page.locator('#closing [data-ai-backdrop]')
+  if ((await closingBackdrop.count()) !== 1) {
+    report('桌面端压轴结语应挂载 AI 探照灯背景阵图')
+  } else {
+    const closingBox = await closingEl.boundingBox()
+    await page.mouse.move(closingBox.x + closingBox.width * 0.14, closingBox.y + closingBox.height * 0.48)
+    await page.waitForTimeout(550)
+    const closingLit = await closingBackdrop.evaluate((el) => ({
+      active: el.getAttribute('data-active'),
+      alpha: parseFloat(el.style.getPropertyValue('--spot-a') || '0'),
+      feathered: Boolean(el.querySelector('[data-feather="true"]')),
+    }))
+    if (closingLit.active !== 'true' || closingLit.alpha < 0.7 || !closingLit.feathered) {
+      report('鼠标划过压轴结语空白区时 AI 探照灯或文字羽化避让未生效：' + JSON.stringify(closingLit))
+    }
+    await closingEl.screenshot({ path: join(previewDir, 'closing-spotlight-light.png') })
+    await page.mouse.move(closingBox.x + 8, closingBox.y - 40)
+    await page.waitForTimeout(750)
+    const closingFaded = await closingBackdrop.evaluate((el) => el.getAttribute('data-active'))
+    if (closingFaded !== 'false') report('鼠标移出压轴结语后 AI 探照灯光圈未回归纯白')
+  }
 
   // 模板下载：文件名与内容
   const sha = (buffer) => createHash('sha256').update(buffer).digest('hex')
@@ -747,12 +938,28 @@ try {
   await page.keyboard.press('Escape')
   if (await page.locator('dialog[open]').count()) report('发票放大弹层按 Esc 未关闭')
 
-  // 准入清单
-  const first = page.locator('#requirements input[type="checkbox"]').first()
+  // 准入清单：勾选与取消勾选均触发随机 AI Logo 彩蛋 + 13 项满选触发庆祝彩蛋 + 刷新记忆与重置
+  const todoBoxes = page.locator('#requirements input[type="checkbox"]')
+  const first = todoBoxes.first()
+  await first.scrollIntoViewIfNeeded()
   await first.check()
+  if ((await page.locator('[data-todo-pop="check"]').count()) < 1) report('桌面端勾选准入门槛 Todo 未触发 AI 图标彩蛋')
+  await page.waitForTimeout(220)
+  await page.locator('#requirements').screenshot({ path: join(previewDir, 'todo-ai-pop.png') })
   if (!(await page.locator('#requirements').innerText()).includes('已准备 1 / 13 项')) report('清单进度未更新')
   await page.reload({ waitUntil: 'load' })
   if (!(await page.locator('#requirements input[type="checkbox"]').first().isChecked())) report('清单勾选刷新后未保留')
+  // 取消勾选也触发彩蛋
+  await page.locator('#requirements input[type="checkbox"]').first().uncheck()
+  if ((await page.locator('[data-todo-pop="uncheck"]').count()) < 1) report('桌面端取消勾选准入门槛 Todo 未触发 AI 图标彩蛋')
+  // 依次勾满全部 13 项：触发 6 枚 AI 图标扇形迷你庆祝
+  const allTodos = page.locator('#requirements input[type="checkbox"]')
+  for (let i = 0; i < 13; i += 1) await allTodos.nth(i).check()
+  await page.waitForTimeout(260)
+  if ((await page.locator('[data-todo-celebrate] > span').count()) !== 6) report('全部勾满 13 项准入材料后未触发 6 枚 AI 图标庆祝彩蛋')
+  await page.locator('#requirements').screenshot({ path: join(previewDir, 'todo-ai-celebrate.png') })
+  await page.waitForTimeout(1200)
+  if ((await page.locator('[data-todo-celebrate]').count()) !== 0) report('全选庆祝彩蛋结束后未自动清理')
   await page.getByRole('button', { name: '重置' }).click()
   if (await page.locator('#requirements input[type="checkbox"]:checked').count()) report('清单重置失败')
 

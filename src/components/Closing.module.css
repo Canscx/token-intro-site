@@ -1,0 +1,217 @@
+.section {
+  position: relative;
+  overflow: clip;
+  padding-block: clamp(84px, 11vw, 136px);
+  background-color: var(--bg);
+}
+
+/* 极克制的空气感顶部柔光 + 羽化微点阵，与首屏建立首尾呼应的材质呼吸感 */
+.atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 58% 60% at 50% 30%,
+    rgba(22, 104, 220, 0.068) 0%,
+    rgba(22, 184, 196, 0.042) 42%,
+    transparent 74%
+  );
+}
+
+:global([data-theme='dark']) .glow {
+  background: radial-gradient(
+    ellipse 58% 60% at 50% 30%,
+    rgba(77, 148, 255, 0.11) 0%,
+    rgba(60, 197, 208, 0.06) 42%,
+    transparent 74%
+  );
+}
+
+.dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(11, 31, 58, 0.09) 1px, transparent 1.25px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(
+    ellipse 52% 64% at 50% 48%,
+    #000 0%,
+    rgba(0, 0, 0, 0.42) 48%,
+    transparent 80%
+  );
+  mask-image: radial-gradient(
+    ellipse 52% 64% at 50% 48%,
+    #000 0%,
+    rgba(0, 0, 0, 0.42) 48%,
+    transparent 80%
+  );
+}
+
+:global([data-theme='dark']) .dots {
+  background-image: radial-gradient(circle, rgba(216, 232, 255, 0.11) 1px, transparent 1.25px);
+}
+
+.inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* 精致极浅胶囊引导词：呼应首屏要点胶囊材质 */
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--primary-text) 16%, var(--line));
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--primary-soft) 52%, var(--bg));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 4px 14px -6px rgba(22, 104, 220, 0.14);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--primary-text);
+}
+
+:global([data-theme='dark']) .kicker {
+  background: color-mix(in srgb, var(--primary-soft) 68%, var(--bg));
+  border-color: rgba(110, 168, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(165, 214, 255, 0.12),
+    0 6px 18px -8px rgba(0, 0, 0, 0.5);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-bright);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-bright) 20%, transparent);
+}
+
+.headline {
+  max-width: 24em;
+  margin-top: 26px;
+  font-size: clamp(28px, calc(3.2vw + 4px), 44px);
+  font-weight: 600;
+  line-height: 1.48;
+  letter-spacing: 0.015em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.line {
+  display: block;
+}
+
+.space {
+  display: inline-block;
+  width: 0.24em;
+}
+
+/* 与首屏一致的「琴键微感」：平时稳重，PC 划过单字柔和上浮微染并牵动左右邻字轻起 */
+.char {
+  display: inline-block;
+  transition:
+    transform 0.28s var(--ease),
+    color 0.24s var(--ease);
+}
+
+/* 品牌蓝锚点词：与首屏蓝字 Token 首尾呼应 */
+.charAccent {
+  color: var(--primary-text);
+}
+
+:global([data-pointer-fx]) .char:hover {
+  transform: translateY(-0.08em);
+  color: color-mix(in srgb, var(--ink) 56%, var(--primary-text));
+}
+
+:global([data-pointer-fx]) .charAccent:hover {
+  transform: translateY(-0.09em);
+  color: color-mix(in srgb, var(--primary-text) 76%, var(--accent-bright));
+}
+
+:global([data-pointer-fx]) .char:hover + .char,
+:global([data-pointer-fx]) .char:has(+ .char:hover) {
+  transform: translateY(-0.03em);
+}
+
+/* 底部三项理念：用渐隐发丝线与极细竖隔替代旧短横线，克制收束 */
+.pillars {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  row-gap: 10px;
+  margin-top: 34px;
+  padding-top: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+}
+
+.pillars::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(360px, 78vw);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--line-strong) 24%,
+    var(--line-strong) 76%,
+    transparent 100%
+  );
+}
+
+.pillars li {
+  display: inline-flex;
+  align-items: center;
+}
+
+.pillars li + li::before {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 11px;
+  margin-inline: 20px;
+  background: var(--line-strong);
+  opacity: 0.85;
+}
+
+@media (max-width: 640px) {
+  .headline {
+    margin-top: 22px;
+    line-height: 1.46;
+  }
+
+  .pillars {
+    margin-top: 28px;
+    padding-top: 20px;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+
+  .pillars li + li::before {
+    margin-inline: 14px;
+  }
+}
